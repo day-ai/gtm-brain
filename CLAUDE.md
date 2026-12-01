@@ -123,6 +123,7 @@ The shared state the team operates on. Agents read from and write to these locat
 | `rollouts/<YYYY-MM-DD>-<slug>/` | Per-run artifacts: audit reports, agent specs, proposed/approved/deployed changes, snapshots | `/agent-audit`, `/audit`, `/design-agent`, `/implement` |
 | `rollouts/health/` | The binding manifest and dated brain-health reports | `/brain-health` |
 | `docs/INSTRUCTION_ARCHITECTURE.md` | Where every rule lives: workspace → agent → skill → prompt | shipped; read before configuring |
+| `docs/EMAIL_SHARING_RULES.md` | Which email sharing rule wins: Gmail label > address > domain > global toggle, Private beats Shared, plus label inclusion/exclusion examples | shipped; read before writing privacy guidance |
 | `docs/CONNECTORS.md` | What Day AI connects to and imports from: the reference `/discover` uses to judge integration blockers and first-win gating; defers to the live sources (day.ai/resources/integrations-connectors and the in-product catalog) | manual; live sources win on conflict |
 | `docs/PRODUCT_FACTS.md` | What the product can do and what gates it: tiers, slots, campaigns, prospecting, AI-populated properties, live dashboards, the skill library, the MCP surface and its limits | manual; re-verify on product changes; live sources win on conflict |
 | `docs/GUIDES.md` | Use case → Day AI guide (day.ai/guides): what to link for best practice instead of restating it | manual; the live index wins |
