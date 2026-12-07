@@ -60,6 +60,6 @@ Don't replicate the SDK's documentation here — clone it and work inside it. Th
 
 - **Reach for the SDK** when the outcome needs a UI, runs outside Day AI (external cron, another system's webhook), or mashes Day AI data up with something the workspace can't see.
 - **Don't reach for it** when an agent skill, a Page, or a view already delivers the outcome — those are cheaper to build, live where the team already works, and need no hosting or credentials. The SDK is the escape hatch, not the default.
-- **Dashboards especially:** a Day AI Page with live widgets (`create_widget` / `create_table_widget`, the dashboard grid, report queries with `asOf` and `.changes`) already gives the team a pipeline dashboard that recomputes on every load (`docs/playbooks/build-a-dashboard.md`). Build an SDK dashboard only when it must live outside Day AI or blend in data Day AI can't see.
+- **Dashboards especially:** a Day AI Page with live widgets (`create_visualization` / `create_table_widget`, the dashboard grid, report queries with `asOf` and `.changes`) already gives the team a pipeline dashboard that recomputes on every load (`docs/playbooks/build-a-dashboard.md`). Build an SDK dashboard only when it must live outside Day AI or blend in data Day AI can't see.
 
 If you build something the team will rely on, record it: where it lives, what it does, and which initiative/outcome it serves — a line in the relevant initiative file or `planning/OUTCOMES.md` is enough.
