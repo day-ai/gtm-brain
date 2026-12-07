@@ -91,11 +91,12 @@ A provisioned agent with a weak identity and generic, un-automated skills is wor
 
 ### 3b. Agent identity quality
 
-**The agent's identity *is* its definition** — the description field is the equivalent of an `.md` agent definition in Claude Code, the standing instructions that shape everything the agent does. A blank or generic identity is an unconfigured agent. For each agent (`assistant_settings` → `read`), assess and recommend fixes:
+**The agent's identity *is* its definition**: the `personalityNotes` field holds the standing instructions that shape everything the agent does (the equivalent of an `.md` agent definition in Claude Code), and `description` is its short job line (see `docs/INSTRUCTION_ARCHITECTURE.md`). A blank or generic identity is an unconfigured agent. For each agent (`assistant_settings` → `read`), assess and recommend fixes:
 
 - **First / last name** — a real, human name, not "Day AI Assistant" or blank. Agents you work with daily deserve names.
 - **Title** — the job slice this agent owns, stated like a real job title ("Pipeline Data Steward," "Deal Coach"), not "Assistant."
-- **Description** — the heart of it. Does it read like a real operating brief: who the agent is, who it works for, what the company does, what this agent is responsible for, how it should behave? This is the system prompt. A thin description is the single most common reason an agent underperforms. Recommend a strong rewrite, grounded in the person's real role and the company.
+- **Operating brief (`personalityNotes`)**: the heart of it. Does it read like a real operating brief: who the agent is, who it works for, what the company does, what this agent is responsible for, how it should behave? These are the agent's core instructions. A thin brief is the single most common reason an agent underperforms. Recommend a strong rewrite (applied with `personalityNotesMode: "replace"`), grounded in the person's real role and the company.
+- **Description**: a sentence or two naming the job slice. Other agents see it in the roster, so it should be short and accurate.
 - **DISC / personality + default language** — set, and matched to the person and culture.
 
 ### 3c. Shared foundations — guides and workspace-wide rules

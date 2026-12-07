@@ -33,9 +33,9 @@
    `native_opportunity` for the forecast or amount field and any custom
    fields. Copy ids verbatim; never type them.
 2. **Draft each widget as a question.** The proven pipeline set:
-   - **Open pipeline by stage:** `create_widget`, sum of value grouped by
+   - **Open pipeline by stage:** `create_visualization`, sum of value grouped by
      stage, open stages, pipeline order.
-   - **Created vs. won by month:** `create_widget` with a `query` on
+   - **Created vs. won by month:** `create_visualization` with a `query` on
      `native_opportunity`, `asOf: {every: "month"}` for 6 months, grouped by
      `snapshotAt`, counting `createdInPeriod` and `wonInPeriod`.
    - **What moved in the last 30 days:** a `query` on

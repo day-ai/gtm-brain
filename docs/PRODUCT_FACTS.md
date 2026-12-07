@@ -110,8 +110,12 @@ or bounces.
 - **Review is mandatory today:** every draft lands in a review queue and is
   approved one by one or in bulk ("Send all approved"). Auto-send trust
   levels exist in the schema but aren't enforced yet; don't promise them.
-- **Sending mailbox:** one of the creator's connected Gmail accounts. It
-  locks after the first drafting run, and follow-ups stay on the first
+- **Sending mailbox:** each person who works the campaign sends from one of
+  their own connected Gmail accounts, and only that person can choose it
+  (no one else, Admins included): on the campaign page in Day AI, or over
+  the MCP with `select_campaign_worker_inbox` when they're the one
+  connected. That tool is offered over the MCP and in skill runs, not in
+  chat. The mailbox locks after the first drafting run, and follow-ups stay on the first
   touch's thread.
 - **Send limits:** each mailbox sends at most **50 emails per rolling 24
   hours by default**. A workspace Owner can raise this to a hard maximum of
@@ -122,8 +126,12 @@ or bounces.
 - **Via the MCP:** the harness can read campaigns (`list_campaigns`,
   `get_campaign_details`, `get_campaign_drafts_in_flight`) and manage them
   (`create_or_update_campaign`, `add_campaign_members`, `populate_campaign`,
-  `draft_campaign_outreach`, `refine_campaign_drafting`, …). **Guided setup
-  and launch run in Day AI itself**, not over the MCP.
+  `draft_campaign_outreach`, `refine_campaign_drafting`, …). **Launch is on
+  the MCP too:** `draft_campaign_outreach` with `mode: "sample"` drafts a
+  small sample batch for review, and `mode: "launch"` (the default) drafts
+  every undrafted member. **Guided setup** (an in-app card flow) and
+  **draft approval** (the review queue) run in Day AI itself; every draft
+  still lands in the review queue above.
 
 See [`playbooks/set-up-a-campaign.md`](playbooks/set-up-a-campaign.md).
 
@@ -133,7 +141,7 @@ A Day AI Page can be a **live dashboard**: widgets store a query, not data,
 and recompute every time the page loads, so relative windows like "last 30
 days" slide automatically and the page never needs a schedule.
 
-- **`create_widget`** builds a chart from customer memory. It can count, sum,
+- **`create_visualization`** builds a chart from customer memory. It can count, sum,
   average, take a ratio (e.g. win rate), make a stage-history funnel, or give
   a weighted forecast. It can group by stage, owner, date, relative date,
   relationship, or campaign member status. It can add up to three viewer
@@ -340,13 +348,14 @@ exact set depends on the authorizing agent's tier.
     get_history, list_versions, get_version, deploy, undeploy)
   - `manage_workspace_members` (list_configuration, invite_member,
     resend_invite, revoke_invite, update_invite_role, **update_member_role**,
-    **remove_member**, enable/disable_auto_invite, list_suggested_invites,
+    **remove_member**, enable/disable_auto_invite (Owner only),
+    list_suggested_invites,
     navigate_to_billing)
   - `manage_workspace_instructions` (list_configuration, update; **7500
     characters**)
 - **Content:** `create_page`, `update_page`, `read_page`,
   `create_or_update_folder`, `read_folder`, `move_to_folder`,
-  `get_share_url`, `create_widget`, `create_table_widget`, `create_chart`.
+  `get_share_url`, `create_visualization`, `create_table_widget`, `create_chart`.
 - **Schema and data:** `read_crm_schema`, `create_or_update_custom_property`,
   `backfill_custom_property`, `search_objects`, `analyze_pipeline_metrics`,
   `create_view`, `create_or_update_list`, the import tools.
@@ -357,18 +366,28 @@ Day AI):
 
 - **Create an agent.** This is UI-only and billing-gated. Its tier can't be
   changed over the MCP either.
-- **Connect or list MCP connectors.** That's chat or the UI only.
-- **Edit workspace rules.**
+- **Connect or disconnect connectors.** Over the MCP, `manage_connectors`
+  can only `list`: it reads and refreshes the authorizing user's own
+  connections. Connecting and disconnecting happen in Day AI chat or the UI.
+- **Change workspace rules.** Over the MCP, `manage_workspace_rules` can
+  only `list` and `inspect`. Drafting, previewing, enabling, and changing
+  rules happen in a live Day AI chat, by an Owner or Admin (a Member only
+  for email-draft rules narrowed to their own drafts).
+- **Create or change a pipeline or stage.** `create_or_update_pipeline_stage`
+  is available in Day AI chat but not on the MCP, so a person creates any
+  new pipeline or stage in Day AI.
 - **Delegate work between agents.** `delegate_to_agent` runs only inside
   Day AI (chat and skill runs).
 - **Email customers directly.** Skills deliver to their owner;
   `send_notification_mcp` notifies the authorizing user (email or Slack DM)
   or posts to a Slack channel.
-- **Launch a campaign.**
+- **Run guided campaign setup or approve drafts.** Guided setup is an
+  in-app card flow, and drafts are approved in the review queue. (Launch
+  is on the MCP: see Campaigns above.)
 - **Add a Day AI library template to an agent.**
 
 Some tools you may see referenced elsewhere (`get_pipeline_definition`, a
-page-sharing audit, workspace integration and connector lists) belong to
+page-sharing audit, workspace-wide integration and connector inventories) belong to
 Day AI's **staff-only** admin endpoint, not the customer MCP. Don't design
 around them. To read a pipeline's stages, use `read_crm_schema` and
 `search_objects` on `native_pipeline` / `native_stage`.

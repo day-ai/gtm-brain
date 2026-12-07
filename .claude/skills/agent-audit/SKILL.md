@@ -54,7 +54,7 @@ Evaluate all three dimensions per your instructions:
 3. Agent quality — for each agent: skill craft (vs write-skill bar), automation fitness (scheduled/
    triggered vs manual, right cadence), and effectiveness from `manage_skills → get_history` (firing recently?
    output substantive vs hollow? delivered — per the run's `notification.delivered`, not channel config?). And
-   identity quality: name, title, and especially the description (the agent's system prompt). The one
+   identity quality: name, title, and especially the operating brief in `personalityNotes` (the agent's core instructions). The one
    thing you still can't see is engagement depth (does a human act on the output?) — name it plainly
    as unmeasured. Where a Chief of Staff exists, audit it too (your 3d): routing table vs. the
    person's real agents and skills, delegation evidence, single interface, and platform-limit traps.

@@ -2,7 +2,7 @@
 name: design-agent
 description: >-
   Design one complete, deployment-ready Day AI agent for a person — its
-  identity (name, title, description = its system prompt) and its 1–3 starter
+  identity (name, title, description, and the operating brief in personalityNotes) and its 1–3 starter
   skills — built on a proven archetype (CRM Data Nerd, Coach, Relationship
   Radar, etc.) and grounded in the person's real role and the company's
   process. The companion to /write-skill (one skill) — this designs a whole
@@ -55,11 +55,12 @@ The archetype is the skeleton. The flesh — the company, the person, the pipeli
 
 ## Step 3 — Write the identity (this is the agent's definition)
 
-The identity fields are the agent's operating brief — the description especially is its system prompt, the equivalent of an `.md` agent definition. Write all four to a high bar:
+The identity fields are the agent's operating brief, the brief in `personalityNotes` especially: it's the equivalent of an `.md` agent definition (see `docs/INSTRUCTION_ARCHITECTURE.md`). Write them all to a high bar:
 
 - **First / last name** — a real, human name the person will be glad to work with. Not "Assistant."
 - **Title** — the job slice as a real title: "Deal Coach," "Pipeline Data Steward," "Partnerships Watch."
-- **Description** — the heart of it. A genuine operating brief: who the agent is, who it works for, what the company does, the slice it owns, how it should behave and communicate, what "great" looks like for it. Specific enough that you could hand it to a new hire. This is where most agents are won or lost.
+- **Operating brief (`personalityNotes`)**: the heart of it. A genuine operating brief: who the agent is, who it works for, what the company does, the slice it owns, how it should behave and communicate, what "great" looks like for it. Specific enough that you could hand it to a new hire. This is where most agents are won or lost. It's applied with `personalityNotesMode: "replace"` after reading the current notes, because the default appends.
+- **Description**: one or two sentences naming the job slice. Other agents see it in the roster, so keep it short.
 - **DISC / personality + default language** — matched to the person and the company's culture.
 
 ## Step 4 — Design the starter skills
@@ -83,8 +84,9 @@ Save a deployment-ready spec to `rollouts/<YYYY-MM-DD>-<person>-<archetype>/AGEN
 ## Identity
 - **First / last name:** {…}
 - **Title:** {…}
-- **Description (the agent's operating brief / system prompt):**
-  > {the full description, ready to paste into assistant_settings}
+- **Description (short job line):** {…}
+- **Operating brief (`personalityNotes`, applied with `personalityNotesMode: "replace"`):**
+  > {the full brief, ready to paste into assistant_settings}
 - **DISC / personality:** {…}   **Default language:** {…}
 
 ## Routing table  *(Chief of Staff only: generated {date} from assistant_settings list + manage_skills list)*
@@ -128,5 +130,5 @@ Spec saved to rollouts/{date}-{person}-{archetype}/AGENT.md
 
 - **Design only — no writes.** `/implement` deploys on approval — but the agent itself is created manually in the Day AI UI (Settings → Workspace → Agents → New agent; Admin/Owner), following this spec's creation card. The implementor pauses there, verifies the agent exists (`assistant_settings → list`), then applies identity and skills. Agents cannot be created via MCP.
 - **One agent = one coherent job slice.** If the job-slice is really two jobs, design two agents — that's the ≥2-agents thesis in action.
-- **The description carries the agent.** Spend your effort there. A strong description with two decent skills beats a blank identity with five skills.
+- **The operating brief carries the agent.** Spend your effort there. A strong brief with two decent skills beats a blank identity with five skills.
 - Ground the Coach in the company's actual process. A coach that doesn't know your stages and methodology is a generic motivational poster.
