@@ -199,17 +199,24 @@ See [`playbooks/build-a-dashboard.md`](playbooks/build-a-dashboard.md).
 ## Skills: what the platform supports now
 
 - **Triggers:** `SCHEDULE` (daily, weekdays, weekly, every 4 hours; 15-minute
-  alignment; every 4 hours needs Executive or higher), `EVENT` (seven
-  selectable events, listed in `INSTRUCTION_ARCHITECTURE.md`), or `NEITHER`.
+  alignment; every 4 hours needs Executive or higher), `EVENT` (six
+  selectable events, listed in `INSTRUCTION_ARCHITECTURE.md`; one event per
+  skill, so a second event means a second skill), or `NEITHER`. Notes no
+  longer trigger skills.
+- **Delivery:** set `notificationType` explicitly. A skill created without it
+  delivers nowhere; there is no email default.
 - **Attachments:** a skill can attach up to **10 Pages or Folders**, each
   with an instruction of up to 500 characters (`attachmentChanges`). The run
   reads them live (a folder includes pages added later). This is the
   preferred way to bind a skill to a living guide.
-- **Includes:** a skill can fold in up to 5 other skills on the same agent
-  (`includedSkills`), so a shared voice ("Email Writing") lives in one place.
-- **Connectors:** a skill can use the owner's connected MCP connectors
-  (`mcpProviders`). Connectors named on a skill are pre-approved for its
-  runs.
+- **Includes:** a user-created agent skill can fold in up to 5 other skills
+  on the same agent (`includedSkills`), so a shared voice ("Email Writing")
+  lives in one place. Library skills can't use includes.
+- **Connectors:** a user-created agent skill can use the owner's connected
+  MCP connectors (`mcpProviders`). Connectors named on a skill are
+  pre-approved for its runs. Template library skills can't name connectors,
+  and Managed library skills can name at most HubSpot, and only in some
+  workspaces; if a create is refused, read the error.
 - **Targeted edits and versions:** `manage_skills update` takes
   `promptEdits` (`oldPromptMatch` → `newPromptReplace`) with
   `basedOnPromptVersion`. Prefer this over full replace. `list_versions` and
@@ -298,16 +305,27 @@ Verified 2026-11-22.
 
 Two kinds of library skill exist:
 
-1. **Your workspace library:** skills an Admin creates with
+1. **Your workspace library:** skills created with
    `targetScope: "workspace_library"`, as **Managed** (`deploymentMode:
-   "SHARED"`; synced to every assigned agent) or **Template** (`"TEMPLATE"`;
-   each agent gets an independent fork). Admins push these to agents with
-   `manage_skills → deploy` / `undeploy`.
+   "SHARED"`; synced to every assigned agent; Admin/Owner only) or
+   **Template** (`"TEMPLATE"`; each agent gets an independent fork; any paid
+   user can create one). Admins and Owners push these to agents with
+   `manage_skills → deploy` / `undeploy`. Over chat and the MCP, a Managed
+   skill can't be deleted (that's the Skill Library in Day AI), and neither a
+   skill's Private Data Access nor its Managed/Template type can be changed.
 2. **Day AI's library templates:** code-defined skills every workspace sees
    in the Skill Library. They aren't editable source records and **can't be
-   pushed with `manage_skills deploy`.** Someone adds them per agent in Day
-   AI (**Add to agent**). For a customised team version, create a
-   workspace-library copy.
+   pushed with `manage_skills deploy`.** For a customised team version,
+   create a workspace-library copy.
+
+**Adding one skill to one agent** (a Day AI template or a workspace-library
+skill) is `manage_skills → list_catalog` on that agent, then
+`add_from_catalog` with the catalog id, the same as **Add skill** in Day AI.
+It works on agents the caller owns, or on any agent for an Admin/Owner;
+Managed skills can only be added by an Admin/Owner. Templates become the
+agent's own copy. It runs only when the user asks for it directly, never
+from a scheduled or delegated run. To push a workspace-library skill to many
+agents at once, use `deploy`.
 
 Day AI's GTM templates (18, available in every workspace):
 
@@ -345,7 +363,10 @@ exact set depends on the authorizing agent's tier.
 - **Admin:**
   - `assistant_settings` (read / update / list)
   - `manage_skills` (list, get, create, update, delete, reset_prompt,
-    get_history, list_versions, get_version, deploy, undeploy)
+    get_history, list_versions, get_version, deploy, undeploy, list_catalog,
+    add_from_catalog). `targetAssistantId` acts on another agent when the
+    caller owns it or is an Admin/Owner. `targetScope` applies only to `list`
+    and `create`; act on an existing library skill by its `skillId` alone.
   - `manage_workspace_members` (list_configuration, invite_member,
     resend_invite, revoke_invite, update_invite_role, **update_member_role**,
     **remove_member**, enable/disable_auto_invite (Owner only),
@@ -384,7 +405,6 @@ Day AI):
 - **Run guided campaign setup or approve drafts.** Guided setup is an
   in-app card flow, and drafts are approved in the review queue. (Launch
   is on the MCP: see Campaigns above.)
-- **Add a Day AI library template to an agent.**
 
 Some tools you may see referenced elsewhere (`get_pipeline_definition`, a
 page-sharing audit, workspace-wide integration and connector inventories) belong to

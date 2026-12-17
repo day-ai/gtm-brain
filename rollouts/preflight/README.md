@@ -68,7 +68,7 @@ priority: first-win | standard
 {the full prompt, written to the /write-skill bar}
 ```
 
-Three platform constraints bind every skill authored here, checked at apply time: schedules accept exactly four cron shapes with minutes on :00/:15/:30/:45 — daily (`0 8 * * *`), weekdays (`0 8 * * 1-5`), weekly (`0 8 * * 1`), every 4 hours (`0 */4 * * *`) — and crons are local to the stated timezone; EVENT triggers come from a closed list of seven (see `docs/INSTRUCTION_ARCHITECTURE.md`), of which the meeting event fires only for meetings the skill's *owner* records; and `notification` must be set explicitly, because a skill with no notification target runs and delivers nowhere.
+Three platform constraints bind every skill authored here, checked at apply time: schedules accept exactly four cron shapes with minutes on :00/:15/:30/:45 (daily `0 8 * * *`, weekdays `0 8 * * 1-5`, weekly `0 8 * * 1`, every 4 hours `0 */4 * * *`), and crons are local to the stated timezone; EVENT triggers come from a closed list of six, one per skill (see `docs/INSTRUCTION_ARCHITECTURE.md`), of which the meeting event fires only for meetings the skill's *owner* records; and `notification` must be set explicitly, because a skill with no notification target runs and delivers nowhere.
 
 Where a prompt needs live-workspace grounding that doesn't exist yet (real pipeline stages, actual page ids, a teammate's meeting cadence), mark the spot inline:
 
@@ -98,7 +98,7 @@ At apply time, every marker is resolved against the live graph **before** the sk
 6. Invites
 7. **Manual step:** a workspace Owner creates each agent from its creation card (UI-only billing action; see AGENTS/ above)
 8. Agent identities (`assistant_settings update`)
-9. Skills (`priority: first-win` first, each with its GROUND-AFTER-CONNECT markers resolved before enabling; Day AI library templates as a checklist for the operator)
+9. Skills (`priority: first-win` first, each with its GROUND-AFTER-CONNECT markers resolved before enabling; Day AI library templates added with `manage_skills → add_from_catalog`)
 10. Imports (after the **manual step** of creating any new pipeline the import needs, such as the historical-deals pipeline; see IMPORT_PLAN.md above)
 11. Dashboards (widgets need real data to be worth reviewing, so they follow the import) and campaign records, each previewed; campaign launch stays a human step in Day AI
 
