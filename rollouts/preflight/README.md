@@ -32,7 +32,7 @@ rollouts/preflight/
 
 **INVITES.md:** a table: name, email, role (Owner/Admin/Member), why they belong (plan reference), activation owner. This is the input to `invite_member`; every row also appears in `workspace/PEOPLE.md`.
 
-**DASHBOARDS/:** one file per live dashboard page, following `docs/playbooks/build-a-dashboard.md`: who reads it and what they decide, the 4–6 questions, each widget as source + measure + grouping (or report query), the layout, and the sharing (private, a shared folder, or `publishedForUserAt`). Field and stage ids are `GROUND-AFTER-CONNECT`; widgets are created at apply time against the live schema and embedded with their full recipe. Needs a Professional-or-higher agent to build.
+**DASHBOARDS/:** one file per live dashboard page, following `docs/playbooks/build-a-dashboard.md`: who reads it and what they decide, the 4–6 questions, each widget as source + measure + grouping (or report query), the rows and spans, and the sharing (private, a shared folder, or `publishedForUserAt`). Field and stage ids are `GROUND-AFTER-CONNECT`; widgets are saved as visualizations at apply time against the live schema and embedded by `visualization-id` on a `layout: "dashboard"` page. Needs a Professional-or-higher agent to build.
 
 **CAMPAIGNS/:** one file per planned campaign, following `docs/playbooks/set-up-a-campaign.md`. Its decisions are recorded here; the campaign record can be created over the MCP at apply time, but guided setup and draft approval happen in Day AI, launch stays the named owner's call (it's possible over the MCP with `draft_campaign_outreach`), and each worker chooses their own sending mailbox (only they can).
 

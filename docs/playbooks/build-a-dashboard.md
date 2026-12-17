@@ -47,19 +47,28 @@
    - **Where deals stall:** average `daysInStage` by open stage.
    - **Appendix:** `create_table_widget`, the 10 open deals longest in stage.
    Put the question in `chart.title` and let the tool pick the chart.
-3. **Lay it out.** Lead with a `<day-ai-dashboardgrid data-columns="3">` of
-   KPI tiles. Then use 2-column rows pairing related charts, full-width for
-   stage charts, and the table last. Add a `<day-ai-panel variant="callout">`
-   for one line of context ("Live: recomputes on open. Suggested deals
-   excluded."). Never put numbers in the page text, because the widgets
-   carry the data.
-4. **Embed with the full recipe.** Over the MCP, use `recipe="…"` copied
-   exactly from each widget tool's result; `recipe-ref` only resolves inside
-   Day AI chat. Keep page HTML under ~8,000 characters, or use
-   `pageHtmlFileId`.
+   Pass each one a `query` (or a certified `queryId` found with
+   `search_objects` on `native_query`), so it's saved as a visualization.
+   Search `native_visualization` first and reuse one that already answers
+   the question.
+3. **Lay it out.** `create_page` with `layout: "dashboard"`, embedding each
+   returned `<day-ai-visualization visualization-id="…">` tag with a `span`
+   on the 12-column grid. Lead with a row of KPI tiles (`span="3"`, four to
+   a `<day-ai-dashboardgrid>`), then charts in halves (`6`+`6`) or a chart
+   with its summary (`8`+`4`), then tables full-width (`12`). Use headings
+   for sections and one line under the title for context ("Live: recomputes
+   on open. Suggested deals excluded."). Never put numbers in the text,
+   because the widgets carry the data.
+4. **Change it in place later.** `add_to_dashboard` adds visualizations,
+   `arrange_dashboard` moves, resizes, or removes tiles and sets the default
+   Date and Owner filters, and `edit_visualization` changes one chart
+   everywhere it's used. Don't rewrite the page to rearrange it.
 5. **Share deliberately.** Pages are private by default. For a team
    dashboard, file it in a workspace-shared folder or set
-   `publishedForUserAt`. Each viewer's widgets run with that viewer's own
+   `publishedForUserAt`. Visualizations keep their own sharing (they're
+   workspace-shared unless made with `private: true`), so after sharing the
+   page, run `share_visualizations` as a dry run and close any gap with the
+   operator's agreement. Each viewer's widgets run with that viewer's own
    access, so a shared dashboard can show different people different totals
    if their visibility differs. Tell the operator.
 6. **Record it.** Add the page title and id to the initiative or outcome it
@@ -68,8 +77,8 @@
 ## Preview contents
 
 Show the operator, for each widget, the question, the source, measure, and
-grouping, and which field ids it uses. Also show the page layout and the
-sharing. Get approval before `create_page`.
+grouping, which field ids it uses, and whether it reuses a saved or
+certified query. Also show the rows and spans, and the sharing. Get approval before `create_page`.
 
 ## Pair it with a skill (optional)
 

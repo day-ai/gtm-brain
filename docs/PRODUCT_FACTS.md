@@ -137,25 +137,33 @@ See [`playbooks/set-up-a-campaign.md`](playbooks/set-up-a-campaign.md).
 
 ## Live dashboards on Pages
 
-A Day AI Page can be a **live dashboard**: widgets store a query, not data,
-and recompute every time the page loads, so relative windows like "last 30
-days" slide automatically and the page never needs a schedule.
+A **dashboard** is a Page made with `create_page` and `layout: "dashboard"`.
+It holds saved visualizations that store a query, not data, and recompute
+every time it opens, so relative windows like "last 30 days" slide
+automatically and it never needs a schedule. A plain page holds static
+charts only and refuses live ones; a page can link to a dashboard but not
+embed it.
 
-- **`create_visualization`** builds a chart from customer memory. It can count, sum,
-  average, take a ratio (e.g. win rate), make a stage-history funnel, or give
-  a weighted forecast. It can group by stage, owner, date, relative date,
-  relationship, or campaign member status. It can add up to three viewer
-  filter dropdowns. The tool picks the chart (KPI tiles and gauges, bars,
-  lines, funnels, stage conversion, heatmaps, Sankey, …) from the question
-  you put in `chart.title`.
-- **`create_table_widget`** builds a live table: a flat list, a grouped list,
-  or a pivot, up to 1000 rows. Cells can be formatted as meters, heat,
-  badges, or stacks. A table is the appendix of a dashboard, not its lead.
-- **Report queries.** Both tools accept a `query` (instead of
-  `source`/`measure`) for history and movement:
+- **`create_visualization`** builds a chart from customer memory. It can
+  count, sum, average, take a ratio (e.g. win rate), make a stage-history
+  funnel, or give a weighted forecast. It can group by stage, owner, date,
+  relative date, relationship, or campaign member status, and add up to three
+  viewer filter dropdowns. It picks the chart (KPI tiles, bars, lines,
+  funnels, heatmaps, …) from the question you put in `chart.title`.
+- **`create_table_widget`** builds a live table: a flat list, a grouped
+  list, or a pivot (1,000 rows by default). A table is the appendix of a
+  dashboard, not its lead.
+- **For a dashboard, pass `query` (or a saved `queryId`).** The tool saves a
+  visualization and returns its `visualizationId` and an embed tag,
+  `<day-ai-visualization visualization-id="…">`. Saved visualizations are
+  **shared with the workspace by default**; `private: true` keeps one to the
+  user. Look first: `search_objects` on `native_query` and
+  `native_visualization`, and reuse a fit (pass `widgetId` to put an existing
+  visualization on another dashboard) before building a new one.
+- **Report queries** (`query`) cover history and movement:
   - `asOf` snapshots of the pipeline: one point in time (`{at}`) or a series
-    (`{every: week|month|quarter}`). These have the fields `createdInPeriod`,
-    `wonInPeriod`, and `closesInPeriod`.
+    (`{every: week|month|quarter}`), with `createdInPeriod`, `wonInPeriod`,
+    and `closesInPeriod`.
   - **`native_opportunity.changes`**: one row per deal movement in a window
     (New, Advanced, Close date pushed, Slipped, Increased, Decreased, Won,
     Lost).
@@ -165,25 +173,43 @@ days" slide automatically and the page never needs a schedule.
     meetings, calls, tasks).
   - calculations: running totals, rank, percent of total, period-over-period
     change, and moving averages.
-- **Layout markup** (in `create_page` / `update_page` HTML):
-  - `<day-ai-dashboardgrid data-columns="2|3">`: 1–3 widgets, tables, or
-    panels per row. Use 3 columns only for compact KPI tiles.
-  - `<day-ai-panel variant="card|callout|fold">`: a card panel can carry a
-    headline `metric`.
-  - `<day-ai-meter>` for progress, and `<day-ai-chip>` for inline status.
-  - Static `<day-ai-chart>` is a snapshot. **Never use it on a dashboard.**
-- **Embedding from this harness (MCP):** a widget tool returns
-  `{recipe, widgetRef}`. Inside Day AI chat, pages embed the short
-  `recipe-ref`. **An MCP call has no chat thread, so `recipe-ref` cannot
-  resolve here.** Embed the full `recipe="…"` string exactly as returned:
-  never retype or edit it.
-- **Gates:** Professional or higher for the widget tools. Who can see the
-  numbers follows the page's sharing, and each viewer's query runs with
-  their own access.
+- **Layout** is rows on a 12-column grid. Each embed takes a `span`: `3` (a
+  quarter: KPI tiles), `4` (a third), `6` (a half: most charts), `8` (two
+  thirds), `12` (the full row: tables, wide charts). Put 2–4 side by side in
+  a `<day-ai-dashboardgrid>` whose spans add up to 12; a widget alone is a
+  full row. Headings make sections. Other blocks show as text tiles, so keep
+  long notes on a separate page. Default Date and Owner filters go in one
+  `<day-ai-dashboardfilters>` tag under the title.
+- **Changing a dashboard without rewriting it:**
+  - `add_to_dashboard`: put saved visualizations (up to 24 per call) on an
+    existing dashboard, optionally with a `span` and a `section`.
+  - `arrange_dashboard`: move, resize, or remove tiles; add, rename, or
+    remove sections; set the default Date and Owner filters.
+  - `edit_visualization`: change a visualization's title, look, or query in
+    place. It's one shared object, so the change shows everywhere it's used.
+  - `share_visualizations`: visualizations keep their own sharing, so
+    sharing a dashboard doesn't share its tiles. Run it with `dryRun` (the
+    default) to see who can't see what, then `dryRun: false` when the
+    operator agrees.
+  - `archive_visualization`: archive a visualization or saved query
+    (restorable), only when the operator asked; needs `confirmed: true`.
+  - `migrate_dashboard_widgets`: move an older page's live widgets onto a
+    new dashboard (dry run first).
+  - `read_dashboard`: read a dashboard's tiles and numbers as the user sees
+    them.
+- **Saved queries and certification.** `save_query` saves a named query
+  that visualizations draw from (shared with the workspace unless
+  `private: true`). Changing one changes every visualization that follows
+  it, so the first call returns the dependents and changes nothing until
+  `confirmed: true`. An Admin/Owner can **certify** a query
+  (`certified: true`) as the workspace's agreed definition of a metric; only
+  an admin can then change it. Prefer a certified query when one fits.
+- **Gates:** Professional or higher for the visualization tools (the
+  dashboard tools come with them). A viewer needs access to the page and
+  to each visualization on it, and each viewer's query runs with their own
+  access.
 - Custom-property ids used in a widget must be copied verbatim from
   `read_crm_schema`; a wrong id is rejected rather than charting $0.
-
-See [`playbooks/build-a-dashboard.md`](playbooks/build-a-dashboard.md).
 
 ## Pages, sharing, and folders
 
@@ -376,7 +402,11 @@ exact set depends on the authorizing agent's tier.
     characters**)
 - **Content:** `create_page`, `update_page`, `read_page`,
   `create_or_update_folder`, `read_folder`, `move_to_folder`,
-  `get_share_url`, `create_visualization`, `create_table_widget`, `create_chart`.
+  `get_share_url`, `create_chart` (a static chart for a page).
+- **Dashboards:** `create_visualization`, `create_table_widget`,
+  `save_query`, `add_to_dashboard`, `arrange_dashboard`,
+  `edit_visualization`, `share_visualizations`, `archive_visualization`,
+  `migrate_dashboard_widgets`, `read_dashboard`.
 - **Schema and data:** `read_crm_schema`, `create_or_update_pipeline_stage`
   (create or update a pipeline with its stages, or a stage; call
   `read_crm_schema` first and confirm the stage list with the operator),
