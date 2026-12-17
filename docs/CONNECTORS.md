@@ -90,14 +90,14 @@ IT-adjacent steps that need a named owner:
 
 - **HubSpot, Salesforce, and BigQuery** require the customer to register an
   OAuth client in their own account and enter its credentials during setup.
-- **Affinity** is API-key based and needs a workspace admin to set it up.
+- **Affinity** (and other API-key connectors) needs the workspace's key entered in workspace settings by someone with the manage-settings permission, which by default only the **Owner** role has (Admins don't).
 - For anything else, confirm the setup mechanic in the product before telling
   a customer it is "connect and authorize"; don't assume.
 
-One harness-level note: the Day AI MCP server this repo uses does not
-expose a tool that lists or connects connectors (that's chat or the UI
-only), so verification is always the live page plus the in-product surfaces
-above, never an MCP call. Connecting is each person's own step: put it in
+One harness-level note: over the Day AI MCP, `manage_connectors` can only
+`list` (it reads and refreshes the authorizing user's own connections).
+Connecting and disconnecting happen in Day AI, so verify the catalog from
+the live page and the in-product surfaces above. Connecting is each person's own step: put it in
 their ENABLEMENT setup, not in `/implement`.
 
 ## Imports (bulk history in)
