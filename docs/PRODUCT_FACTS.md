@@ -386,8 +386,11 @@ are Day AI–internal and don't appear in customer workspaces. See
 
 ## The Day AI MCP surface (what this harness can and can't do)
 
-Available to an authorized Owner/Admin through `https://day.ai/api/mcp`. The
-exact set depends on the authorizing agent's tier.
+Available through `https://day.ai/api/mcp` to any active workspace member,
+authorized with one of the workspace's agents selected. The exact set depends
+on the authorizing agent's tier, and each tool still checks the caller's
+role: the Admin tools below need Admin or Owner for anything beyond the
+caller's own agents (CLAUDE.md, "The three operator states").
 
 - **Admin:**
   - `assistant_settings` (read / update / list)
