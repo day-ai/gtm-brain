@@ -221,7 +221,9 @@ embed it.
   update, or file it in a folder created with `shareWithWorkspace: true`.
   `""` unshares it. `madeExternalAt` makes a public link: an outward-facing
   act, so always confirm it with the operator.
-- Page HTML over ~8,000 characters goes through `pageHtmlFileId`.
+- Over the MCP, send page HTML inline as `pageHtmlContent`. `pageHtmlFileId`
+  takes a file from Day AI's own code sandbox, and `execute_code` isn't on the
+  MCP.
 - `get_share_url` returns a page's link. `read_folder` and `move_to_folder`
   manage filing.
 - `set_sharing` switches a page, dashboard, visualization, or saved query
