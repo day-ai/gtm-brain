@@ -377,7 +377,10 @@ exact set depends on the authorizing agent's tier.
 - **Content:** `create_page`, `update_page`, `read_page`,
   `create_or_update_folder`, `read_folder`, `move_to_folder`,
   `get_share_url`, `create_visualization`, `create_table_widget`, `create_chart`.
-- **Schema and data:** `read_crm_schema`, `create_or_update_custom_property`,
+- **Schema and data:** `read_crm_schema`, `create_or_update_pipeline_stage`
+  (create or update a pipeline with its stages, or a stage; call
+  `read_crm_schema` first and confirm the stage list with the operator),
+  `create_or_update_custom_property`,
   `backfill_custom_property`, `search_objects`, `analyze_pipeline_metrics`,
   `create_view`, `create_or_update_list`, the import tools.
 - **Campaigns:** see above.
@@ -394,9 +397,8 @@ Day AI):
   only `list` and `inspect`. Drafting, previewing, enabling, and changing
   rules happen in a live Day AI chat, by an Owner or Admin (a Member only
   for email-draft rules narrowed to their own drafts).
-- **Create or change a pipeline or stage.** `create_or_update_pipeline_stage`
-  is available in Day AI chat but not on the MCP, so a person creates any
-  new pipeline or stage in Day AI.
+- **Delete a pipeline or stage.** Creating and changing them is on the MCP
+  (see Schema and data above); deleting one happens in Day AI.
 - **Delegate work between agents.** `delegate_to_agent` runs only inside
   Day AI (chat and skill runs).
 - **Email customers directly.** Skills deliver to their owner;

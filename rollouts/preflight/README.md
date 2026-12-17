@@ -78,7 +78,7 @@ GROUND-AFTER-CONNECT: {what to look up and where it goes}
 
 At apply time, every marker is resolved against the live graph **before** the skill is enabled. A skill with unresolved markers never goes live; a skill that fires generic output on day one is worse than one that fires a day later grounded.
 
-**IMPORT_PLAN.md:** per source: the export file, the cleanup steps, the mapping to Day AI objects (opportunities with amounts/owners/close dates, organizations, people, historical closed deals into their own pipeline), and who vouches for the data. A pipeline or stage the import needs that doesn't exist yet (the historical-deals pipeline especially) is a **manual step**: pipelines and stages can't be created over the MCP, so a person creates it in Day AI before the import, and `/implement` confirms it exists (`search_objects` on `native_pipeline` / `native_stage`) before importing into it.
+**IMPORT_PLAN.md:** per source: the export file, the cleanup steps, the mapping to Day AI objects (opportunities with amounts/owners/close dates, organizations, people, historical closed deals into their own pipeline), and who vouches for the data. A pipeline or stage the import needs that doesn't exist yet (the historical-deals pipeline especially) goes in the plan with its stages: `/implement` creates it with `create_or_update_pipeline_stage` on approval, before the import, after checking `search_objects` on `native_pipeline` / `native_stage` that it isn't already there.
 
 **ENABLEMENT/:** the change-management half of the payload, for humans not MCP:
 
@@ -99,7 +99,7 @@ At apply time, every marker is resolved against the live graph **before** the sk
 7. **Manual step:** a workspace Owner creates each agent from its creation card (UI-only billing action; see AGENTS/ above)
 8. Agent identities (`assistant_settings update`)
 9. Skills (`priority: first-win` first, each with its GROUND-AFTER-CONNECT markers resolved before enabling; Day AI library templates added with `manage_skills → add_from_catalog`)
-10. Imports (after the **manual step** of creating any new pipeline the import needs, such as the historical-deals pipeline; see IMPORT_PLAN.md above)
+10. Imports (after creating any new pipeline the import needs, such as the historical-deals pipeline, with `create_or_update_pipeline_stage`; see IMPORT_PLAN.md above)
 11. Dashboards (widgets need real data to be worth reviewing, so they follow the import) and campaign records, each previewed; campaign launch stays a human step in Day AI
 
 Slices marked `priority: first-win` deploy first within every step they appear in, so the pilot users see grounded output in their first session.
