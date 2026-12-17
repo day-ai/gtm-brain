@@ -224,6 +224,57 @@ embed it.
 - Page HTML over ~8,000 characters goes through `pageHtmlFileId`.
 - `get_share_url` returns a page's link. `read_folder` and `move_to_folder`
   manage filing.
+- `set_sharing` switches a page, dashboard, visualization, or saved query
+  between `workspace` and `private`, only when the operator asked
+  (`confirmed: true`). Making a page private can detach it from workspace
+  skills that attach it: the first call then changes nothing and lists those
+  skills; call again with its `impactRevision` once the operator agrees.
+  Public links stay in Day AI's Share popover.
+- `get_member_sharing_settings` (Admin/Owner) reads every member's email and
+  meeting sharing setup, the Sharing column of the Members tab.
+
+## Records, to-dos, comments, and meetings
+
+All on the MCP. Call `read_crm_schema` before writing a record, and find the
+record with `search_objects` first; never guess an id.
+
+- **People and organizations:** `create_or_update_person_organization`
+  (or `batch_create_or_update_people_organizations`). Omit `objectId` to
+  create (Day AI assigns the id; email and domain are stored as
+  properties); pass the exact `objectId` to update. An organization's domain
+  can't be changed.
+- **Opportunities:** `create_or_update_opportunity`, or
+  `batch_create_or_update_opportunities` for many. A create that matches an
+  existing open opportunity on the same organization is blocked and returns
+  that one's id: update it instead. Pass `allowDuplicate` only after the
+  operator confirms it's a separate deal.
+- **Links between records:** `create_or_update_relationship` (a person to
+  an organization or a deal, a record or meeting to a page, and so on).
+- **History:** `read_object_history` (who changed what on one record) and
+  `read_property_history` (one field across a set of records).
+- **To-dos (actions):** `create_or_update_action`. On create, omit
+  `actionId` and set `title` and `assignedToAssistant`: `true` makes it the
+  agent's own task, run at `executeAt`; `false` needs the person's
+  `ownerEmail`. Optional `dueDate`, `priority`, and links (`people`,
+  `domains`, `opportunityIds`). On update, pass `actionId` plus
+  `expectedTitle` (its current title) so a wrong id is refused. Close one
+  with `status: "COMPLETED"` or `"DISMISSED"`. New actions are visible to
+  the workspace; only the action's owner can make it `private`.
+  `add_to_action_queue` puts actions in the user's focus queue.
+- **Comments:** `read_page_comments`, `create_page_comment`,
+  `update_page_comment` on pages, and the same three for meetings
+  (`read_meeting_comments`, `create_meeting_comment`,
+  `update_meeting_comment`, by `meetingRecordingId`). A new thread can anchor
+  to an exact `quote`; reply with `threadId`; plain text, up to 5,000
+  characters. Update edits your own message or resolves and reopens a
+  thread.
+- **Meetings:** `get_meeting_recording_context` reads a meeting's summary,
+  notes, and transcript. `create_meeting_recording_clip` makes a clip with a
+  **public, view-only link**: confirm with the operator first.
+  `create_calendar_event` adds a hold to the authorizing user's own Google
+  Calendar. Importing recordings from another recorder
+  (`get_meeting_import_format`, `import_meeting_recordings`) is Owner/Admin
+  only, a dry run first, and recordings land private.
 
 ## Skills: what the platform supports now
 
@@ -413,6 +464,7 @@ caller's own agents (CLAUDE.md, "The three operator states").
   `save_query`, `add_to_dashboard`, `arrange_dashboard`,
   `edit_visualization`, `share_visualizations`, `archive_visualization`,
   `migrate_dashboard_widgets`, `read_dashboard`.
+- **Records, to-dos, comments, meetings, sharing:** see the section above.
 - **Schema and data:** `read_crm_schema`, `create_or_update_pipeline_stage`
   (create or update a pipeline with its stages, or a stage; call
   `read_crm_schema` first and confirm the stage list with the operator),
@@ -435,6 +487,8 @@ Day AI):
   for email-draft rules narrowed to their own drafts).
 - **Delete a pipeline or stage.** Creating and changing them is on the MCP
   (see Schema and data above); deleting one happens in Day AI.
+- **Delete records** (people, organizations, opportunities, drafts). Record
+  deletes aren't on the MCP; don't plan a cleanup around them.
 - **Delegate work between agents.** `delegate_to_agent` runs only inside
   Day AI (chat and skill runs).
 - **Email customers directly.** Skills deliver to their owner;
