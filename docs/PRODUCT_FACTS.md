@@ -105,18 +105,21 @@ drafts each touch, a human approves the drafts, and the drafts send from a
 teammate's Gmail mailbox. Follow-ups stop when someone replies, unsubscribes,
 or bounces.
 
-- **Sequence:** up to 20 steps across email, call, and LinkedIn, each with a
-  delay. Default sequencing is 3 touches (2–5) at least 3 days apart.
-- **Review is mandatory today:** every draft lands in a review queue and is
-  approved one by one or in bulk ("Send all approved"). Auto-send trust
-  levels exist in the schema but aren't enforced yet; don't promise them.
+- **Sequence:** email touches. Default 3 per member (1 to 5; 1 is a single
+  send with no follow-ups), at least 3 days apart by default (1 to 30).
+  Plan campaigns as email sequences.
+- **Review is mandatory today:** every draft lands in a review queue.
+  Approving sends nothing: **Approve all** approves every pending draft, and
+  **Send all approved** is the separate step that sends the approved ones
+  (or **Send now** on a single draft). Auto-send trust levels exist in the
+  schema but aren't enforced yet; don't promise them.
 - **Sending mailbox:** each person who works the campaign sends from one of
   their own connected Gmail accounts, and only that person can choose it
   (no one else, Admins included): on the campaign page in Day AI, or over
   the MCP with `select_campaign_worker_inbox` when they're the one
   connected. That tool is offered over the MCP and in skill runs, not in
-  chat. The mailbox locks after the first drafting run, and follow-ups stay on the first
-  touch's thread.
+  chat. A worker's mailbox is fixed once they choose it, and follow-ups stay on
+  the first touch's thread.
 - **Send limits:** each mailbox sends at most **50 emails per rolling 24
   hours by default**. A workspace Owner can raise this to a hard maximum of
   **250** (Settings → Sending) after accepting a sender-reputation warning.
