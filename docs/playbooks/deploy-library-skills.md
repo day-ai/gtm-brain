@@ -28,8 +28,9 @@
 | It must be tailored to one person | A per-agent skill (`targetScope: "agent"`). |
 
 Prefer the template when it's honestly good enough. A Day AI–maintained skill
-that runs well beats a custom one that drifts. Write custom skills where the
-company's own process, pages, or language must be inside the prompt.
+that runs well beats a custom one that drifts. Write a custom skill when the
+company's own process or language must shape the job; put its shared facts in
+attached Pages.
 
 ## Step 3: Budget the slots
 

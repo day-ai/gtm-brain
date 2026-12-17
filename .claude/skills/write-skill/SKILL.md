@@ -87,13 +87,46 @@ Notice: it would produce *different* output for a different person, every sectio
 
 ---
 
-## Skills that lean on a living guide
+## Reference material lives in Pages
 
-Some skills should follow a shared playbook page — a discovery guide, a demo guide, an objection playbook. **Reference the page; never paste it:**
+Skills lean on facts that aren't theirs: how the CRM is set up, what the company calls things, a team rule, the exact form a Day AI tool wants. Those go on a Page the skill attaches, not in the prompt.
 
-- **Attach** the page to the skill (`attachmentChanges`, with a short instruction like "prep against its current questions"), and name it by title in the prompt so the instruction reads naturally: *"Read the Discovery Guide and prep against its current questions."* The run reads the attached page live. Attach a **folder** when the guide set will grow — pages added later are picked up automatically.
-- Never embed the guide's content in the prompt. The whole point of the flywheel is that the guide improves continuously; a pasted copy freezes it and drifts from the shared version.
-- Producer-side skills (the Playbook Editor pattern) review recent calls **against the current guide** and propose targeted page edits with the evidence — the specific call moments that justify the change — never a wholesale rewrite.
+**The test.** For each piece of text, ask: is it true about the company no matter which skill is asking, or is it how this one skill chooses to do its job? If it's true about the company, it goes on a page. If it's a choice, it stays in the skill. The page is what's true; the skill is what to do with it.
+
+**On a page (shared facts):**
+
+- How the CRM is set up: pipelines, stages and their ids, field names and what each field holds.
+- Company facts: what they sell, who they sell to, and their definitions ("an opportunity is...", "deal value lives in field X"), once the team agrees.
+- Team rules: stated in the workspace instructions or a shared page, or repeated across different people's skills.
+- How Day AI's tools want to be called: the exact forms.
+
+A fact on a page would be wrong for any skill to contradict. Keeping it in one place means it's fixed once and can't drift between copies.
+
+**In the skill (that skill's job):**
+
+- Its purpose and steps: what to look at, in what order, and what to skip.
+- Its output: format, template, length, tone, and who it's for.
+- The owner's choices, even where another skill chooses differently ("only flag deals over $10k", "keep it to five bullets"). Two skills deciding these differently isn't an error.
+- When it runs and where it posts. Never change these.
+- The pointer line to the page (step 4).
+
+**Steps:**
+
+1. **Find or create the home.** `search_objects` on `native_page` and `native_folder` before writing a new page. If several people's skills will read it, file it in a folder made with `create_or_update_folder` and `shareWithWorkspace: true`. Library skills (Managed or Template) can only attach workspace-shared pages and folders.
+2. **Write the page.** `create_page` with the facts as clean HTML (h2/h3 headings, lists, tables, no styling). For HTML over roughly 8,000 characters, pass it as `pageHtmlFileId` instead of inline.
+3. **Attach it.** `manage_skills → get` to read the current attachments, then `update` with `attachmentChanges: { upsert: [{ pageId, instruction }] }`. A skill holds up to 10 attachments, each instruction up to 500 characters, and attachments you don't mention are kept. Attach a **folder** (`folderId`) for a set that will grow: pages filed there later are picked up. For a Managed skill, attach at the library source (its copies inherit attachments and can't change them) and tell the operator the change reaches every agent it's deployed to.
+4. **Add the pointer line** with `promptEdits`: the page's name, what it holds, and when to read it. *"Before scoring deals, read the Pipeline Reference page: stages, their ids, and which field holds deal value."* Don't restate the content. For a skill that keeps skipping the page, also give it the two or three exact calls it gets wrong, as a backstop.
+
+At run time the skill gets an **Attached Context** list (each page or folder with its id and instruction) and loads the content with `read_page` / `read_folder`, so it always reads the current version.
+
+**Edge cases:**
+
+- **A skill already carries the facts pasted in.** Add the page and the pointer, and leave the owner's text in place. Remove the copy only if the user asks, or if the prompt is near or over its size limit (524,288 bytes). A rule the owner wrote stays theirs; only skills Day AI or an admin deployed are candidates for trimming later.
+- **The same line in several people's skills.** Ask whether it would be wrong for someone to do it differently. If yes, it's a team fact and goes on a page. If no, it's a shared preference and stays in each skill, at most as a recommendation to the team.
+- **A page and a skill disagree.** On facts, the page wins. On what the skill does, the skill decides. "The stricter rule wins" applies only to what an agent may write to records.
+- **A fact nobody has decided** (which of two fields is deal value, say). Put it in neither the page nor the skill. Ask, and keep it as an open question in the rollout record until the team decides.
+
+**Living guides** (a discovery guide, a demo guide, an objection playbook) follow the same rules: consumer skills attach the guide and point to it, so every improvement reaches them without a redeploy. Producer-side skills (the Playbook Editor pattern) review recent calls **against the current guide** and propose targeted page edits with the evidence, never a wholesale rewrite.
 
 ## Day AI language conventions
 
@@ -126,7 +159,7 @@ After drafting, before deploying, check every one:
 
 ## Before you write: is it already in the library?
 
-Day AI ships maintained library templates for the most common GTM jobs — Meeting Prep, Deal Brief, Deal Follow-Up, Follow-Up Sweep, Pipeline Review, Pipeline Dashboard, CRM Cleanup, Record Check, Customer Health, and more (`docs/PRODUCT_FACTS.md`). If one does the job, adding it beats writing a new prompt (`docs/playbooks/deploy-library-skills.md`). Write a custom skill when the company's own process, pages, or language must be inside the prompt — and when you do, read the matching template first: it's a strong reference for handling missing data, repeats, and sensitive topics.
+Day AI ships maintained library templates for the most common GTM jobs: Meeting Prep, Deal Brief, Deal Follow-Up, Follow-Up Sweep, Pipeline Review, Pipeline Dashboard, CRM Cleanup, Record Check, Customer Health, and more (`docs/PRODUCT_FACTS.md`). If one does the job, adding it beats writing a new prompt (`docs/playbooks/deploy-library-skills.md`). Write a custom skill when the company's own process or language must shape the job; put its shared facts in attached Pages. When you do, read the matching template first: it's a strong reference for handling missing data, repeats, and sensitive topics.
 
 ## Config that ships with the prompt
 

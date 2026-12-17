@@ -51,6 +51,8 @@ Start from the playbook in `.claude/agents/data-analyst.md` (Dimension 2), then 
 
 The archetype is the skeleton. The flesh — the company, the person, the pipeline names, the real accounts — is what makes the agent worth having.
 
+Reference material the skills rely on (pipeline definitions, field maps) lives in attached Pages, not the prompt (`/write-skill`, "Reference material lives in Pages").
+
 **Check the flywheel.** If the agent preps meetings (a Coach especially), look for the living guide pages its prep should read — workspace-shared Pages like a discovery guide (`search_objects`, then `read_page`; the pattern is in `.claude/agents/data-analyst.md`). If a guide exists, the prep skill **attaches** it (`attachmentChanges`) and names it in the prompt. If none exists, or nobody owns updating it, say so in the spec's **Notes**: the operator likely wants the producer side — a Playbook Editor skill that reviews calls against the guide — designed next, or the flywheel never spins.
 
 ## Step 3 — Write the identity (this is the agent's definition)
