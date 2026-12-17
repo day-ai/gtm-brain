@@ -105,18 +105,21 @@ drafts each touch, a human approves the drafts, and the drafts send from a
 teammate's Gmail mailbox. Follow-ups stop when someone replies, unsubscribes,
 or bounces.
 
-- **Sequence:** up to 20 steps across email, call, and LinkedIn, each with a
-  delay. Default sequencing is 3 touches (2–5) at least 3 days apart.
-- **Review is mandatory today:** every draft lands in a review queue and is
-  approved one by one or in bulk ("Send all approved"). Auto-send trust
-  levels exist in the schema but aren't enforced yet; don't promise them.
+- **Sequence:** email touches. Default 3 per member (1 to 5; 1 is a single
+  send with no follow-ups), at least 3 days apart by default (1 to 30).
+  Plan campaigns as email sequences.
+- **Review is mandatory today:** every draft lands in a review queue.
+  Approving sends nothing: **Approve all** approves every pending draft, and
+  **Send all approved** is the separate step that sends the approved ones
+  (or **Send now** on a single draft). Auto-send trust levels exist in the
+  schema but aren't enforced yet; don't promise them.
 - **Sending mailbox:** each person who works the campaign sends from one of
   their own connected Gmail accounts, and only that person can choose it
   (no one else, Admins included): on the campaign page in Day AI, or over
   the MCP with `select_campaign_worker_inbox` when they're the one
   connected. That tool is offered over the MCP and in skill runs, not in
-  chat. The mailbox locks after the first drafting run, and follow-ups stay on the first
-  touch's thread.
+  chat. A worker's mailbox is fixed once they choose it, and follow-ups stay on
+  the first touch's thread.
 - **Send limits:** each mailbox sends at most **50 emails per rolling 24
   hours by default**. A workspace Owner can raise this to a hard maximum of
   **250** (Settings → Sending) after accepting a sender-reputation warning.
@@ -137,25 +140,33 @@ See [`playbooks/set-up-a-campaign.md`](playbooks/set-up-a-campaign.md).
 
 ## Live dashboards on Pages
 
-A Day AI Page can be a **live dashboard**: widgets store a query, not data,
-and recompute every time the page loads, so relative windows like "last 30
-days" slide automatically and the page never needs a schedule.
+A **dashboard** is a Page made with `create_page` and `layout: "dashboard"`.
+It holds saved visualizations that store a query, not data, and recompute
+every time it opens, so relative windows like "last 30 days" slide
+automatically and it never needs a schedule. A plain page holds static
+charts only and refuses live ones; a page can link to a dashboard but not
+embed it.
 
-- **`create_visualization`** builds a chart from customer memory. It can count, sum,
-  average, take a ratio (e.g. win rate), make a stage-history funnel, or give
-  a weighted forecast. It can group by stage, owner, date, relative date,
-  relationship, or campaign member status. It can add up to three viewer
-  filter dropdowns. The tool picks the chart (KPI tiles and gauges, bars,
-  lines, funnels, stage conversion, heatmaps, Sankey, …) from the question
-  you put in `chart.title`.
-- **`create_table_widget`** builds a live table: a flat list, a grouped list,
-  or a pivot, up to 1000 rows. Cells can be formatted as meters, heat,
-  badges, or stacks. A table is the appendix of a dashboard, not its lead.
-- **Report queries.** Both tools accept a `query` (instead of
-  `source`/`measure`) for history and movement:
+- **`create_visualization`** builds a chart from customer memory. It can
+  count, sum, average, take a ratio (e.g. win rate), make a stage-history
+  funnel, or give a weighted forecast. It can group by stage, owner, date,
+  relative date, relationship, or campaign member status, and add up to three
+  viewer filter dropdowns. It picks the chart (KPI tiles, bars, lines,
+  funnels, heatmaps, …) from the question you put in `chart.title`.
+- **`create_table_widget`** builds a live table: a flat list, a grouped
+  list, or a pivot (1,000 rows by default). A table is the appendix of a
+  dashboard, not its lead.
+- **For a dashboard, pass `query` (or a saved `queryId`).** The tool saves a
+  visualization and returns its `visualizationId` and an embed tag,
+  `<day-ai-visualization visualization-id="…">`. Saved visualizations are
+  **shared with the workspace by default**; `private: true` keeps one to the
+  user. Look first: `search_objects` on `native_query` and
+  `native_visualization`, and reuse a fit (pass `widgetId` to put an existing
+  visualization on another dashboard) before building a new one.
+- **Report queries** (`query`) cover history and movement:
   - `asOf` snapshots of the pipeline: one point in time (`{at}`) or a series
-    (`{every: week|month|quarter}`). These have the fields `createdInPeriod`,
-    `wonInPeriod`, and `closesInPeriod`.
+    (`{every: week|month|quarter}`), with `createdInPeriod`, `wonInPeriod`,
+    and `closesInPeriod`.
   - **`native_opportunity.changes`**: one row per deal movement in a window
     (New, Advanced, Close date pushed, Slipped, Increased, Decreased, Won,
     Lost).
@@ -165,25 +176,43 @@ days" slide automatically and the page never needs a schedule.
     meetings, calls, tasks).
   - calculations: running totals, rank, percent of total, period-over-period
     change, and moving averages.
-- **Layout markup** (in `create_page` / `update_page` HTML):
-  - `<day-ai-dashboardgrid data-columns="2|3">`: 1–3 widgets, tables, or
-    panels per row. Use 3 columns only for compact KPI tiles.
-  - `<day-ai-panel variant="card|callout|fold">`: a card panel can carry a
-    headline `metric`.
-  - `<day-ai-meter>` for progress, and `<day-ai-chip>` for inline status.
-  - Static `<day-ai-chart>` is a snapshot. **Never use it on a dashboard.**
-- **Embedding from this harness (MCP):** a widget tool returns
-  `{recipe, widgetRef}`. Inside Day AI chat, pages embed the short
-  `recipe-ref`. **An MCP call has no chat thread, so `recipe-ref` cannot
-  resolve here.** Embed the full `recipe="…"` string exactly as returned:
-  never retype or edit it.
-- **Gates:** Professional or higher for the widget tools. Who can see the
-  numbers follows the page's sharing, and each viewer's query runs with
-  their own access.
+- **Layout** is rows on a 12-column grid. Each embed takes a `span`: `3` (a
+  quarter: KPI tiles), `4` (a third), `6` (a half: most charts), `8` (two
+  thirds), `12` (the full row: tables, wide charts). Put 2–4 side by side in
+  a `<day-ai-dashboardgrid>` whose spans add up to 12; a widget alone is a
+  full row. Headings make sections. Other blocks show as text tiles, so keep
+  long notes on a separate page. Default Date and Owner filters go in one
+  `<day-ai-dashboardfilters>` tag under the title.
+- **Changing a dashboard without rewriting it:**
+  - `add_to_dashboard`: put saved visualizations (up to 24 per call) on an
+    existing dashboard, optionally with a `span` and a `section`.
+  - `arrange_dashboard`: move, resize, or remove tiles; add, rename, or
+    remove sections; set the default Date and Owner filters.
+  - `edit_visualization`: change a visualization's title, look, or query in
+    place. It's one shared object, so the change shows everywhere it's used.
+  - `share_visualizations`: visualizations keep their own sharing, so
+    sharing a dashboard doesn't share its tiles. Run it with `dryRun` (the
+    default) to see who can't see what, then `dryRun: false` when the
+    operator agrees.
+  - `archive_visualization`: archive a visualization or saved query
+    (restorable), only when the operator asked; needs `confirmed: true`.
+  - `migrate_dashboard_widgets`: move an older page's live widgets onto a
+    new dashboard (dry run first).
+  - `read_dashboard`: read a dashboard's tiles and numbers as the user sees
+    them.
+- **Saved queries and certification.** `save_query` saves a named query
+  that visualizations draw from (shared with the workspace unless
+  `private: true`). Changing one changes every visualization that follows
+  it, so the first call returns the dependents and changes nothing until
+  `confirmed: true`. An Admin/Owner can **certify** a query
+  (`certified: true`) as the workspace's agreed definition of a metric; only
+  an admin can then change it. Prefer a certified query when one fits.
+- **Gates:** Professional or higher for the visualization tools (the
+  dashboard tools come with them). A viewer needs access to the page and
+  to each visualization on it, and each viewer's query runs with their own
+  access.
 - Custom-property ids used in a widget must be copied verbatim from
   `read_crm_schema`; a wrong id is rejected rather than charting $0.
-
-See [`playbooks/build-a-dashboard.md`](playbooks/build-a-dashboard.md).
 
 ## Pages, sharing, and folders
 
@@ -192,24 +221,84 @@ See [`playbooks/build-a-dashboard.md`](playbooks/build-a-dashboard.md).
   update, or file it in a folder created with `shareWithWorkspace: true`.
   `""` unshares it. `madeExternalAt` makes a public link: an outward-facing
   act, so always confirm it with the operator.
-- Page HTML over ~8,000 characters goes through `pageHtmlFileId`.
+- Over the MCP, send page HTML inline as `pageHtmlContent`. `pageHtmlFileId`
+  takes a file from Day AI's own code sandbox, and `execute_code` isn't on the
+  MCP.
 - `get_share_url` returns a page's link. `read_folder` and `move_to_folder`
   manage filing.
+- `set_sharing` switches a page, dashboard, visualization, or saved query
+  between `workspace` and `private`, only when the operator asked
+  (`confirmed: true`). Making a page private can detach it from workspace
+  skills that attach it: the first call then changes nothing and lists those
+  skills; call again with its `impactRevision` once the operator agrees.
+  Public links stay in Day AI's Share popover.
+- `get_member_sharing_settings` (Admin/Owner) reads every member's email and
+  meeting sharing setup, the Sharing column of the Members tab.
+
+## Records, to-dos, comments, and meetings
+
+All on the MCP. Call `read_crm_schema` before writing a record, and find the
+record with `search_objects` first; never guess an id.
+
+- **People and organizations:** `create_or_update_person_organization`
+  (or `batch_create_or_update_people_organizations`). Omit `objectId` to
+  create (Day AI assigns the id; email and domain are stored as
+  properties); pass the exact `objectId` to update. An organization's domain
+  can't be changed.
+- **Opportunities:** `create_or_update_opportunity`, or
+  `batch_create_or_update_opportunities` for many. A create that matches an
+  existing open opportunity on the same organization is blocked and returns
+  that one's id: update it instead. Pass `allowDuplicate` only after the
+  operator confirms it's a separate deal.
+- **Links between records:** `create_or_update_relationship` (a person to
+  an organization or a deal, a record or meeting to a page, and so on).
+- **History:** `read_object_history` (who changed what on one record) and
+  `read_property_history` (one field across a set of records).
+- **To-dos (actions):** `create_or_update_action`. On create, omit
+  `actionId` and set `title` and `assignedToAssistant`: `true` makes it the
+  agent's own task, run at `executeAt`; `false` needs the person's
+  `ownerEmail`. Optional `dueDate`, `priority`, and links (`people`,
+  `domains`, `opportunityIds`). On update, pass `actionId` plus
+  `expectedTitle` (its current title) so a wrong id is refused. Close one
+  with `status: "COMPLETED"` or `"DISMISSED"`. New actions are visible to
+  the workspace; only the action's owner can make it `private`.
+  `add_to_action_queue` puts actions in the user's focus queue.
+- **Comments:** `read_page_comments`, `create_page_comment`,
+  `update_page_comment` on pages, and the same three for meetings
+  (`read_meeting_comments`, `create_meeting_comment`,
+  `update_meeting_comment`, by `meetingRecordingId`). A new thread can anchor
+  to an exact `quote`; reply with `threadId`; plain text, up to 5,000
+  characters. Update edits your own message or resolves and reopens a
+  thread.
+- **Meetings:** `get_meeting_recording_context` reads a meeting's summary,
+  notes, and transcript. `create_meeting_recording_clip` makes a clip with a
+  **public, view-only link**: confirm with the operator first.
+  `create_calendar_event` adds a hold to the authorizing user's own Google
+  Calendar. Importing recordings from another recorder
+  (`get_meeting_import_format`, `import_meeting_recordings`) is Owner/Admin
+  only, a dry run first, and recordings land private.
 
 ## Skills: what the platform supports now
 
 - **Triggers:** `SCHEDULE` (daily, weekdays, weekly, every 4 hours; 15-minute
-  alignment; every 4 hours needs Executive or higher), `EVENT` (seven
-  selectable events, listed in `INSTRUCTION_ARCHITECTURE.md`), or `NEITHER`.
+  alignment; every 4 hours needs Executive or higher), `EVENT` (six
+  selectable events, listed in `INSTRUCTION_ARCHITECTURE.md`; one event per
+  skill, so a second event means a second skill), or `NEITHER`. Notes no
+  longer trigger skills.
+- **Delivery:** set `notificationType` explicitly. A skill created without it
+  delivers nowhere; there is no email default.
 - **Attachments:** a skill can attach up to **10 Pages or Folders**, each
   with an instruction of up to 500 characters (`attachmentChanges`). The run
   reads them live (a folder includes pages added later). This is the
   preferred way to bind a skill to a living guide.
-- **Includes:** a skill can fold in up to 5 other skills on the same agent
-  (`includedSkills`), so a shared voice ("Email Writing") lives in one place.
-- **Connectors:** a skill can use the owner's connected MCP connectors
-  (`mcpProviders`). Connectors named on a skill are pre-approved for its
-  runs.
+- **Includes:** a user-created agent skill can fold in up to 5 other skills
+  on the same agent (`includedSkills`), so a shared voice ("Email Writing")
+  lives in one place. Library skills can't use includes.
+- **Connectors:** a user-created agent skill can use the owner's connected
+  MCP connectors (`mcpProviders`). Connectors named on a skill are
+  pre-approved for its runs. Template library skills can't name connectors,
+  and Managed library skills can name at most HubSpot, and only in some
+  workspaces; if a create is refused, read the error.
 - **Targeted edits and versions:** `manage_skills update` takes
   `promptEdits` (`oldPromptMatch` → `newPromptReplace`) with
   `basedOnPromptVersion`. Prefer this over full replace. `list_versions` and
@@ -298,16 +387,27 @@ Verified 2026-11-22.
 
 Two kinds of library skill exist:
 
-1. **Your workspace library:** skills an Admin creates with
+1. **Your workspace library:** skills created with
    `targetScope: "workspace_library"`, as **Managed** (`deploymentMode:
-   "SHARED"`; synced to every assigned agent) or **Template** (`"TEMPLATE"`;
-   each agent gets an independent fork). Admins push these to agents with
-   `manage_skills → deploy` / `undeploy`.
+   "SHARED"`; synced to every assigned agent; Admin/Owner only) or
+   **Template** (`"TEMPLATE"`; each agent gets an independent fork; any paid
+   user can create one). Admins and Owners push these to agents with
+   `manage_skills → deploy` / `undeploy`. Over chat and the MCP, a Managed
+   skill can't be deleted (that's the Skill Library in Day AI), and neither a
+   skill's Private Data Access nor its Managed/Template type can be changed.
 2. **Day AI's library templates:** code-defined skills every workspace sees
    in the Skill Library. They aren't editable source records and **can't be
-   pushed with `manage_skills deploy`.** Someone adds them per agent in Day
-   AI (**Add to agent**). For a customised team version, create a
-   workspace-library copy.
+   pushed with `manage_skills deploy`.** For a customised team version,
+   create a workspace-library copy.
+
+**Adding one skill to one agent** (a Day AI template or a workspace-library
+skill) is `manage_skills → list_catalog` on that agent, then
+`add_from_catalog` with the catalog id, the same as **Add skill** in Day AI.
+It works on agents the caller owns, or on any agent for an Admin/Owner;
+Managed skills can only be added by an Admin/Owner. Templates become the
+agent's own copy. It runs only when the user asks for it directly, never
+from a scheduled or delegated run. To push a workspace-library skill to many
+agents at once, use `deploy`.
 
 Day AI's GTM templates (18, available in every workspace):
 
@@ -339,13 +439,19 @@ are Day AI–internal and don't appear in customer workspaces. See
 
 ## The Day AI MCP surface (what this harness can and can't do)
 
-Available to an authorized Owner/Admin through `https://day.ai/api/mcp`. The
-exact set depends on the authorizing agent's tier.
+Available through `https://day.ai/api/mcp` to any active workspace member,
+authorized with one of the workspace's agents selected. The exact set depends
+on the authorizing agent's tier, and each tool still checks the caller's
+role: the Admin tools below need Admin or Owner for anything beyond the
+caller's own agents (CLAUDE.md, "The three operator states").
 
 - **Admin:**
   - `assistant_settings` (read / update / list)
   - `manage_skills` (list, get, create, update, delete, reset_prompt,
-    get_history, list_versions, get_version, deploy, undeploy)
+    get_history, list_versions, get_version, deploy, undeploy, list_catalog,
+    add_from_catalog). `targetAssistantId` acts on another agent when the
+    caller owns it or is an Admin/Owner. `targetScope` applies only to `list`
+    and `create`; act on an existing library skill by its `skillId` alone.
   - `manage_workspace_members` (list_configuration, invite_member,
     resend_invite, revoke_invite, update_invite_role, **update_member_role**,
     **remove_member**, enable/disable_auto_invite (Owner only),
@@ -355,8 +461,16 @@ exact set depends on the authorizing agent's tier.
     characters**)
 - **Content:** `create_page`, `update_page`, `read_page`,
   `create_or_update_folder`, `read_folder`, `move_to_folder`,
-  `get_share_url`, `create_visualization`, `create_table_widget`, `create_chart`.
-- **Schema and data:** `read_crm_schema`, `create_or_update_custom_property`,
+  `get_share_url`, `create_chart` (a static chart for a page).
+- **Dashboards:** `create_visualization`, `create_table_widget`,
+  `save_query`, `add_to_dashboard`, `arrange_dashboard`,
+  `edit_visualization`, `share_visualizations`, `archive_visualization`,
+  `migrate_dashboard_widgets`, `read_dashboard`.
+- **Records, to-dos, comments, meetings, sharing:** see the section above.
+- **Schema and data:** `read_crm_schema`, `create_or_update_pipeline_stage`
+  (create or update a pipeline with its stages, or a stage; call
+  `read_crm_schema` first and confirm the stage list with the operator),
+  `create_or_update_custom_property`,
   `backfill_custom_property`, `search_objects`, `analyze_pipeline_metrics`,
   `create_view`, `create_or_update_list`, the import tools.
 - **Campaigns:** see above.
@@ -373,9 +487,10 @@ Day AI):
   only `list` and `inspect`. Drafting, previewing, enabling, and changing
   rules happen in a live Day AI chat, by an Owner or Admin (a Member only
   for email-draft rules narrowed to their own drafts).
-- **Create or change a pipeline or stage.** `create_or_update_pipeline_stage`
-  is available in Day AI chat but not on the MCP, so a person creates any
-  new pipeline or stage in Day AI.
+- **Delete a pipeline or stage.** Creating and changing them is on the MCP
+  (see Schema and data above); deleting one happens in Day AI.
+- **Delete records** (people, organizations, opportunities, drafts). Record
+  deletes aren't on the MCP; don't plan a cleanup around them.
 - **Delegate work between agents.** `delegate_to_agent` runs only inside
   Day AI (chat and skill runs).
 - **Email customers directly.** Skills deliver to their owner;
@@ -384,7 +499,6 @@ Day AI):
 - **Run guided campaign setup or approve drafts.** Guided setup is an
   in-app card flow, and drafts are approved in the review queue. (Launch
   is on the MCP: see Campaigns above.)
-- **Add a Day AI library template to an agent.**
 
 Some tools you may see referenced elsewhere (`get_pipeline_definition`, a
 page-sharing audit, workspace-wide integration and connector inventories) belong to

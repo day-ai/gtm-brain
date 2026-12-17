@@ -14,22 +14,25 @@
   Check, Customer Health, …), plus the older Actions, Opportunity Automation,
   Call Coaching, and Deal Coaching. They're well-built, maintained by Day AI,
   and already written to handle a half-set-up workspace.
-- **Per agent:** `manage_skills → list` with `targetAssistantId`, so you don't
-  add a duplicate slash command (Day AI won't add a template whose slash
-  command the agent already uses).
+- **Per agent:** `manage_skills → list_catalog` with `targetAssistantId`:
+  everything that agent can add (Day AI templates offered to its tier, plus
+  workspace-library skills), with whether it's already added and any slash
+  command conflict. Day AI won't add a template whose slash command the agent
+  already uses.
 
 ## Step 2: Decide per capability
 
 | Situation | Use |
 |-----------|-----|
-| A Day AI template does the job as written | **The template.** Someone adds it to each agent in Day AI (Skill Library → **Add to agent**). The harness can't push Day AI templates over the MCP. |
+| A Day AI template does the job as written | **The template.** `manage_skills → add_from_catalog` with the catalog id from `list_catalog`, once per agent, when the operator asks for it. Works on agents the operator owns, or any agent for an Admin/Owner. `deploy` doesn't take Day AI templates. |
 | The team needs the template's job, tailored to its process, identically for everyone | A **Managed** workspace-library skill (`deploymentMode: "SHARED"`), written to the `/write-skill` bar, then `manage_skills → deploy` to the listed agents. Edits to the source sync to every copy. |
 | Each person should start from a shared skill and make it their own | A **Template** workspace-library skill (`"TEMPLATE"`), then `deploy`. Each agent gets a fork; later source edits affect only new forks. |
 | It must be tailored to one person | A per-agent skill (`targetScope: "agent"`). |
 
 Prefer the template when it's honestly good enough. A Day AI–maintained skill
-that runs well beats a custom one that drifts. Write custom skills where the
-company's own process, pages, or language must be inside the prompt.
+that runs well beats a custom one that drifts. Write a custom skill when the
+company's own process or language must shape the job; put its shared facts in
+attached Pages.
 
 ## Step 3: Budget the slots
 
@@ -49,9 +52,11 @@ Professional.
   the target agents, the trigger and channel, and the slot impact per agent.
   Deploy is Admin/Owner only and additive. Agents not listed are never
   touched; confirm the list.
-- **For Day AI templates,** the preview is a checklist the operator (or each
-  agent's owner) follows in Day AI: which template, on which agent, and with
-  which schedule and channel.
+- **For Day AI templates,** the preview lists which template goes on which
+  agent, with the schedule and channel it should run on. On approval, call
+  `add_from_catalog` once per agent. An agent that already has it returns
+  `added: false` and nothing changes. Adding a Managed library skill this
+  way is Admin/Owner only.
 - **Verify** from the agent's skill list afterwards, and from `get_history`
   once it has had time to fire. "Deployed" isn't "delivering."
 

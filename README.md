@@ -28,7 +28,7 @@
 
 ### Once a workspace is connected
 
-5. **Authenticate** the Day AI MCP server (approve the `day-ai` server, complete the OAuth flow). You'll need to be an Owner or Admin of your workspace.
+5. **Authenticate** the Day AI MCP server (approve the `day-ai` server, complete the OAuth flow, and pick an agent). Any workspace member can connect; most of the implementation side needs Owner or Admin (see below).
 6. **Run `/start`** — it detects the connection, reconciles anything you mapped pre-signup against the live workspace, and drives what's next: `/implement preflight` to apply your payload (first-win slice first), or the default *bootstrap* initiative on a fresh start.
 
 That's it. Details below.

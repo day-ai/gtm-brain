@@ -43,8 +43,8 @@ segment, or outbound to a target-account list. It is not the answer for:
 4. **Sending mailbox.** Each person working the campaign sends from one of
    their own connected Gmail accounts, and only they can choose it: on the
    campaign page in Day AI, or over the MCP with
-   `select_campaign_worker_inbox` when they're the one connected. It
-   locks after the first drafting run. Microsoft-mail teams can't send
+   `select_campaign_worker_inbox` when they're the one connected. It's
+   fixed once chosen, so choose deliberately. Microsoft-mail teams can't send
    campaigns from their own mailbox natively; flag this at Gate 1.
 5. **Volume vs. send limits.**
    - Each mailbox sends **50 a day by default**, up to **250** if a
@@ -54,15 +54,16 @@ segment, or outbound to a target-account list. It is not the answer for:
    - Do the arithmetic for the operator: audience × touches ÷ daily limit =
      days to complete. A 600-person, 3-touch campaign at 50/day is about 36
      sending days.
-6. **Sequence.** Touch count (default 3, max 5 per member under the
-   sequencing settings; up to 20 defined steps), spacing (default 3 days),
-   channels (email, call, LinkedIn), and the send window.
+6. **Sequence.** Email touches per member (default 3, 1 to 5), spacing
+   (default 3 days, 1 to 30), and the send window.
 7. **Voice and guardrails.** The drafting follows the working agent's
    **Email Writing** skill and any campaign-specific instructions
    (Executive+). Write those to the `/write-skill` bar: who it's from, what
    it's for, what never to say. If the team has a messaging page, attach it.
-8. **Reviewer and cadence.** Who approves drafts, and how often they clear
-   the queue. An unreviewed queue is a stalled campaign.
+8. **Reviewer and cadence.** Who approves drafts, who sends them, and how
+   often they clear the queue. Approving sends nothing: **Send all
+   approved** is its own step. An unreviewed or unsent queue is a stalled
+   campaign.
 
 ## What the harness does vs. what happens in Day AI
 
@@ -74,7 +75,7 @@ segment, or outbound to a target-account list. It is not the answer for:
 | Guided setup | **Day AI**, by the creator (an in-app card flow, not on the MCP) |
 | Choose the sending mailbox | Each worker, for themselves: the campaign page in Day AI, or `select_campaign_worker_inbox` over the MCP when that worker is the one connected |
 | Sample or launch | On the MCP (`draft_campaign_outreach`, `mode: "sample"` or `"launch"`), but the harness leaves the decision to the creator |
-| Review and approve drafts | **Day AI** review queue, by the named reviewer |
+| Review, approve, and send drafts | **Day AI** review queue, by the named reviewer (**Approve all**, then **Send all approved**) |
 | Track results | A live dashboard page (below), plus `get_campaign_details` |
 
 ## Track it
