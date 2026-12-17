@@ -18,6 +18,8 @@ Read this before writing any prompt. If invoked directly with a target person an
 
 The standard: would this be something you'd be proud to have the whole company see? If not, it's not done.
 
+If the ask would work worse as written (shared facts pasted into the prompt, a job a library template already does), say so briefly with the reason, offer to do it the better way, and then do what the operator chooses.
+
 ---
 
 ## Before you write: understand the person
