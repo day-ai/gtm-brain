@@ -12,7 +12,7 @@ Use this only when no Skill Library Loop fits (`SKILL.md`, Step 2). It carries t
 6. **Calls past the read cap carry over.** A run reads at most a set number of transcripts. Calls ranked below the cap are listed as carried over, and the next run reads them first.
 7. **Required lookups have a logged fallback.** If a lookup the ranking depends on fails (a CRM query for segment or persona), carry on with what the summaries show, mark those calls "inferred", and say so in the run's note. Never stop silently or guess as if the lookup worked.
 8. **Quiet days are one line, untagged.** With nothing new, write one Run line (window, calls checked) and send at most one short note to the owner, tagging nobody. Tag a person only when they have something to decide.
-9. **Small, targeted edits.** `update_page` inserts after a unique anchor (an item's heading, never a repeated word like "Evidence:"), `tableOperations` for tables (at most 20 per call), never a whole-page replace, never renumbering or deleting evidence.
+9. **Small, targeted edits.** `update_page` inserts after a unique anchor (an item's heading, never a repeated word like "Evidence:" or a status line that several entries share), `tableOperations` for tables (at most 20 per call), never a whole-page replace, never renumbering or deleting evidence.
 10. **Shared page, shared calls only.** The skill's Private Data Access must be off (the owner switches it in Day AI; the MCP can't). Customer names appear only in evidence, never in guidance.
 11. **The page never ranks the team.** Rep names stay out of guidance and the changelog; evidence names the account, the speaker's role and the call.
 
@@ -58,7 +58,7 @@ Every Run line ends "Calls checked: {ids}". Never read, count or cite those call
 </rules>
 ```
 
-Config to preview (through `/implement`): `name`, `slashCommand` (one not already used on the agent), `triggerType: "SCHEDULE"`, `triggerExpression` (15-minute steps: `15 7 * * 1-5` weekday mornings or `15 7 * * 1` weekly), `triggerTimezone`, `notificationType` (and `slackNotificationChannels` for a channel), `mcpProviders` for any connector, and `attachmentChanges`: the page (edits mode: "The page this loop maintains."; proposes mode: "The page proposals target. Read only; never edit."), the decision log in proposes mode ("The decision ledger this skill maintains. Never change an owner's decision."), and any read-only guardrail pages (pricing, what not to promise).
+Config to preview (through `/implement`; these are `manage_skills → create` fields): `name`, `slashCommand` (one not already used on the agent), `triggerType: "SCHEDULE"`, `triggerValue` (15-minute steps: `15 7 * * 1-5` weekday mornings or `15 7 * * 1` weekly), `timezone`, `notificationType` (and `slackNotificationChannels` for a channel), `mcpProviders` for any connector, and `attachmentChanges`: the page (edits mode: "The page this loop maintains."; proposes mode: "The page proposals target. Read only; never edit."), the decision log in proposes mode ("The decision ledger this skill maintains. Never change an owner's decision."), and any read-only guardrail pages (pricing, what not to promise).
 
 ## The decision log page (proposes mode)
 
@@ -84,7 +84,7 @@ Create it before the skill, workspace-shared and filed next to the page it serve
 <ul><li>{date}: log created. Window end: none. Calls checked: none</li></ul>
 ```
 
-An entry, so every run writes the same shape:
+An entry, so every run writes the same shape. Keep the id and headline in the same bold run as the status, so an owner or a run can change one entry's status by matching "P-004 · … · Status: OPEN" as one unique snippet; append new evidence inside the entry's Evidence paragraph (a new paragraph can't be inserted in the middle of a list item):
 
 ```html
 <li><p><strong>P-004 · [GAP] No answer for customers without a single sign-on provider</strong> · Status: OPEN · First proposed: Mar 5 · Section: Security questions</p>
