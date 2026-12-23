@@ -9,11 +9,11 @@
 - **Workspace library:** `manage_skills → list` with `targetScope:
   "workspace_library"`. These are your Managed and Template skills, with
   their current assignments (`get` → `assignedAssistantIds`).
-- **Day AI's templates:** the 18 GTM templates (Meeting Prep, Deal Brief,
-  Pipeline Review, Pipeline Dashboard, Follow-Up Sweep, CRM Cleanup, Record
-  Check, Customer Health, …), plus the older Actions, Opportunity Automation,
-  Call Coaching, and Deal Coaching. They're well-built, maintained by Day AI,
-  and already written to handle a half-set-up workspace.
+- **Day AI's Skill Library:** every skill a workspace can add, with its
+  roles, tier, and whether it runs on its own, is in
+  [`../SKILL_LIBRARY.md`](../SKILL_LIBRARY.md), Loops included. Start from
+  the person's role there. They're maintained by Day AI and already written
+  to handle a half-set-up workspace.
 - **Per agent:** `manage_skills → list_catalog` with `targetAssistantId`:
   everything that agent can add (Day AI templates offered to its tier, plus
   workspace-library skills), with whether it's already added and any slash
@@ -42,9 +42,9 @@ per-agent result (`deployed` / `already_deployed` / `failed`). A slot or
 tier failure on one agent doesn't stop the others. Read every result and
 report the failures.
 
-Template minimum tiers matter here: Buying Group and Enrich a List need
-Executive; Pipeline Dashboard, CRM Cleanup, Record Check, and Anonymize need
-Professional.
+Minimum tiers matter here: each skill's is in
+[`../SKILL_LIBRARY.md`](../SKILL_LIBRARY.md). Several need Professional, and
+Buying Group, Enrich a List and Hot Accounts need Executive.
 
 ## Step 4: Preview, deploy, verify
 
@@ -59,6 +59,23 @@ Professional.
   way is Admin/Owner only.
 - **Verify** from the agent's skill list afterwards, and from `get_history`
   once it has had time to fire. "Deployed" isn't "delivering."
+
+## Loops
+
+The library's **Loops** (Discovery, Objection Handling, Messaging,
+Competitive Positioning) each keep one shared enablement page current from
+the team's calls. They follow the steps above with three differences, and
+`/build-loop` walks them:
+
+- **One owner per Loop.** Add it to the page owner's agent only. Before
+  adding, check that nobody already runs it: two copies count the same calls
+  twice.
+- **Attach the team's page before the first run** (`manage_skills → update`,
+  `attachmentChanges` upsert, instruction `Enablement Loop page: the page
+  this loop maintains.`). The Loop adopts an attached page; without one it
+  creates its own, and the team ends up with two.
+- **Close the loop.** Attach the same page to the skills that should use it
+  (the reps' meeting prep and coaching), or nothing reads what it learns.
 
 ## Guides
 

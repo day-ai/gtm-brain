@@ -4,7 +4,7 @@ This repo is a GTM operating system. A human Owner/Admin and a set of agents wor
 
 There are two layers, and they have a strict relationship:
 
-- **The planning layer** (`planning/`, `workspace/PEOPLE.md`) is the source of truth for *what the business is trying to do and who is doing it*.
+- **The planning layer** (`planning/`, `workspace/PEOPLE.md`) is the source of truth for *what the business is trying to do and who is doing it*. The team's **knowledge pages** (playbooks, messaging, positioning) live in Day AI, where people and loops edit them; `/sync-pages pull` keeps a working copy in `brain/` so the harness reads what Day AI says today.
 - **The implementation layer** makes the Day AI workspace *reflect* the plan — the right people, at the right roles, each with an agent configured to do their real work.
 
 Plan first. Implement from the plan. When reality and the plan diverge, the job is to either change the workspace or update the plan — never to let the gap sit silently.
@@ -62,9 +62,13 @@ Some of what the harness deploys isn't agent config — it's **shared content ag
 
 **Live dashboards are Pages too.** A dashboard is a Page made with `create_page` and `layout: "dashboard"`. `create_visualization` and `create_table_widget` (given a `query`) save visualizations that store a query, not data, and recompute on every load: pipeline by stage, created vs. won over time (`asOf` snapshots), what moved (`native_opportunity.changes`), campaign response. Embed each with its returned `<day-ai-visualization visualization-id="…">` tag and a `span` on a 12-column grid (3, 4, 6, 8, or 12), and change the dashboard later with `add_to_dashboard`, `arrange_dashboard`, and `edit_visualization` instead of rewriting it. `save_query` keeps a metric's definition in one place (an Admin/Owner can certify it). The how-to is [`docs/playbooks/build-a-dashboard.md`](docs/playbooks/build-a-dashboard.md).
 
-Skills bind to shared content by **attachment**: a skill can attach up to 10 Pages or Folders (`attachmentChanges`), each read live at run time — the native wiring for the flywheel below.
+Skills bind to shared content by **attachment**: a skill can attach up to 10 Pages or Folders (`attachmentChanges`), each read live at run time — the native wiring for the loops below.
 
-The signature pattern is the **living-guide flywheel**: a playbook (e.g. the discovery guide) lives as a workspace-shared Page, and skills on *different people's* agents form a loop around it — **consumer** skills on each seller's agent read the guide when prepping meetings, and a **producer** skill on the playbook owner's agent reviews recent calls against the guide and proposes targeted `update_page` edits. Because skills reference the page rather than embedding its content, every improvement propagates to everyone's prep the moment the page changes — no skill redeploys. The archetype and audit rubric live in `.claude/agents/data-analyst.md`; `/design-agent` proposes the pairing.
+The signature pattern is the **loop** (the living-guide flywheel): a playbook (e.g. the discovery playbook) lives as a workspace-shared Page, and skills on *different people's* agents form a loop around it: the reps' prep and coaching skills **attach** the page and read it on every run, and one skill on the page owner's agent reads the team's new calls and updates the page within limits, or proposes changes for the owner to decide. Because skills reference the page rather than embedding it, every improvement reaches everyone's next run with no redeploy. It isn't a loop without all three parts: an outcome to judge, the living page, and skills that read it. A scheduled report that changes no page isn't one. The Skill Library ships four **Loops** (Discovery, Objection Handling, Messaging, Competitive Positioning); **`/build-loop`** checks what's there, prefers a library Loop, builds a custom one from `.claude/skills/build-loop/custom-loop.md` only when none fits, attaches the page to the skills that should use it, and tests it before it's trusted. One owner per loop: two copies count the same calls twice.
+
+### The Skill Library
+
+Day AI's Skill Library holds maintained skills a workspace adds per agent (`manage_skills → list_catalog`, then `add_from_catalog`). [`docs/SKILL_LIBRARY.md`](docs/SKILL_LIBRARY.md) lists every one with its roles, minimum tier, whether it runs on its own, and what it accomplishes, Loops included. **Check it before proposing any custom skill**, start from the person's role, and confirm with `list_catalog` on their agent (the live catalog wins). How to add and deploy: [`docs/playbooks/deploy-library-skills.md`](docs/playbooks/deploy-library-skills.md).
 
 ### Snapshots
 
@@ -119,6 +123,7 @@ The shared state the team operates on. Agents read from and write to these locat
 | `planning/STRATEGY.md` | CRO-level revenue strategy & direction (layer 2) | `/plan`, `/discover`, manual |
 | `planning/OUTCOMES.md` | Concrete, fine-grained outcomes that serve layers 1–2 (layer 3) | `/plan`, `/discover`, manual |
 | `initiatives/<slug>.md` | Bounded, owned, time-boxed efforts with verifiable success criteria and a status. The unit of work between the plan and implementation; realized through outcomes/agents/skills | `/start`, `/discover`, manual |
+| `brain/` | Working copy of the team's knowledge pages from Day AI (the live page is the master) plus `INDEX.md`; git-ignored until the repo is private | `/sync-pages pull`, `/start` |
 | `workspace/PEOPLE.md` | Who's who — roles, agents, focus, the operator, activation owners | `/start`, `/plan`, `/discover` |
 | `workspace/TECH_STACK.md` | Every system a customer touches, owners, migration posture, the call-capture posture, data readiness | `/discover` |
 | `workspace/PRIVACY.md` | How Day AI's per-user privacy settings work + the recommended setup per persona (guidance, not enforcement) | `/discover` |
@@ -130,10 +135,11 @@ The shared state the team operates on. Agents read from and write to these locat
 | `docs/EMAIL_SHARING_RULES.md` | Which email sharing rule wins: Gmail label > address > domain > global toggle, Private beats Shared, plus label inclusion/exclusion examples | shipped; read before writing privacy guidance |
 | `docs/CONNECTORS.md` | What Day AI connects to and imports from: the reference `/discover` uses to judge integration blockers and first-win gating; defers to the live sources (day.ai/resources/integrations-connectors and the in-product catalog) | manual; live sources win on conflict |
 | `docs/PRODUCT_FACTS.md` | What the product can do and what gates it: tiers, slots, campaigns, prospecting, AI-populated properties, live dashboards, the skill library, the MCP surface and its limits | manual; re-verify on product changes; live sources win on conflict |
+| `docs/SKILL_LIBRARY.md` | Every Day AI Skill Library skill: roles, tier, automation, what it accomplishes; Loops marked. Checked before any custom skill | manual, dated; `list_catalog` wins on conflict |
 | `docs/GUIDES.md` | Use case → Day AI guide (day.ai/guides): what to link for best practice instead of restating it | manual; the live index wins |
 | `docs/playbooks/` | How-tos for recurring decisions: choose a tier, build a live dashboard, set up a campaign, deploy library skills | manual |
 
-This data layer lives in the team's **own private GitHub repo** (created by `/setup-gtm-brain`, keeping `day-ai/gtm-brain` as `upstream`). That repo is the version-controlled source of truth the **operators** sync through — `git pull` before working, `git push` when the plan, an initiative, or `PEOPLE.md` changes. It's private because it holds strategy, forecasts, and candid notes about teammates. Three planes, kept distinct: the **private repo** (operators author and sync here), **Day AI Pages** (a published mirror of the plan and active initiatives the whole company reads, via `/sync-pages`), and the **Day AI workspace** (where it all executes, via the MCP). See the README's "Your team's GTM Brain repo."
+This data layer lives in the team's **own private GitHub repo** (created by `/setup-gtm-brain`, keeping `day-ai/gtm-brain` as `upstream`). That repo is the version-controlled source of truth the **operators** sync through — `git pull` before working, `git push` when the plan, an initiative, or `PEOPLE.md` changes. It's private because it holds strategy, forecasts, and candid notes about teammates. Three planes, kept distinct: the **private repo** (operators author and sync here), **Day AI Pages** (the published plan and active initiatives the whole company reads, plus the team's knowledge pages, which are mastered in Day AI and pulled into `brain/`; all via `/sync-pages`), and the **Day AI workspace** (where it all executes, via the MCP). A team with no shared repo uses Day AI Pages as its only shared copy of the plan too (`planMaster: day-ai` in `/sync-pages`). See the README's "Your team's GTM Brain repo."
 
 ## Agents are GTM automation
 
@@ -179,12 +185,13 @@ Don't replicate its docs here. If someone wants to vibe-code a Day AI app, run *
 /implement    → agent-implementor invites people, tunes agents, deploys skills;
                 preflight mode applies rollouts/preflight/ at connect time
 /brain-health → binding manifest + drift report; proposals only, never applies
-/sync-pages   → push/pull planning docs to Day AI Pages
+/build-loop   → make a playbook page improve itself from calls: library Loop first, custom if none fits
+/sync-pages   → publish the plan; pull knowledge pages into brain/; push approved edits back
 /build-app    → vibe-code a custom app on the public Day AI SDK
 ```
 
 `/start` is the standing entrypoint: it reads `initiatives/`, reports each initiative's progress against its verifiable success criteria, and hands off to the skills above to do the work. On a fresh clone with no workspace, the lead initiative is `map-your-gtm`; on a fresh connected clone it's `bootstrap-day-ai`. Two audit lenses: `/agent-audit` measures how well you're using Day AI's agents (independent of the plan); `/audit` measures how well the workspace delivers the plan. Read the plan, raise the bar on the agents, change the workspace, keep them in sync. That's the loop.
 
-**Three standing loops keep the brain alive:** the living-guide flywheel keeps shared content improving (producers propose page edits from call evidence), a scheduled `/audit` keeps the workspace matching the plan, and `/brain-health` keeps the brain's own bindings from rotting as the org changes. All three propose; the operator applies.
+**Three standing loops keep the brain alive:** loops keep shared content improving from call evidence (`/build-loop`), a scheduled `/audit` keeps the workspace matching the plan, and `/brain-health` keeps the brain's own bindings from rotting as the org changes. The last two only propose; a page loop edits only within the limits its owner approved, or proposes, and every change is in the page's changelog.
 
 **The posture the whole harness earns:** treat the brain the way a good founder treats a paid consultant — give it everything, answer its questions honestly, and listen to what it says. The harness holds up its end by doing the homework before asking (discovery reads before it interviews), citing evidence for every claim, and saying plainly what it can't verify.

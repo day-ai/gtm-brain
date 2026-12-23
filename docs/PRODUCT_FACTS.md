@@ -232,6 +232,23 @@ embed it.
   skills that attach it: the first call then changes nothing and lists those
   skills; call again with its `impactRevision` once the operator agrees.
   Public links stay in Day AI's Share popover.
+- **Reading pages for a sync.** `read_folder` lists a folder's pages with
+  each page's `updatedAt` and `isDashboard`, and with `depth` (up to 5) the
+  nested folders too, in one call of at most 200 entries in total (`hasMore`
+  says when there are more). `read_page` returns the body in chunks
+  (`nextCursor` until `hasMore` is false) and the page's `updatedAt`, which
+  serves as its version.
+- **Editing safely.** `update_page` has targeted modes (`oldContentMatch` +
+  `newContentReplace`; `insertContentHtml` with `after_match` or
+  `before_match`; `tableOperations`) and a full replace. `oldContentMatch`
+  must match exactly one place on the page, so anchor on a unique snippet.
+  A full replace accepts `baseVersion` (the `updatedAt` from your latest
+  `read_page`) and is rejected if the page changed since; targeted edits
+  have no version check, so re-read right before editing.
+- **A skill created over the MCP starts with Private Data Access on** (it
+  can read the owner's private calls and email), and the MCP can't change
+  that. A skill that writes a shared page should have it turned off by its
+  owner in Day AI.
 - `get_member_sharing_settings` (Admin/Owner) reads every member's email and
   meeting sharing setup, the Sharing column of the Members tab.
 
@@ -409,33 +426,45 @@ agent's own copy. It runs only when the user asks for it directly, never
 from a scheduled or delegated run. To push a workspace-library skill to many
 agents at once, use `deploy`.
 
-Day AI's GTM templates (18, available in every workspace):
-
-| Template | Slash | Minimum tier |
-|----------|-------|--------------|
-| Account News | `/account-news` | Turbo |
-| Anonymize for Sharing | `/anonymize` | Professional |
-| Buying Group | `/buying-group` | Executive |
-| CRM Cleanup | `/crm-cleanup` | Professional |
-| Customer Health | `/customer-health` | Turbo |
-| Deal Brief | `/deal-brief` | Turbo |
-| Deal Follow-Up | `/deal-follow-up` | Turbo |
-| Deal Scouting | `/deal-scouting` | Turbo |
-| Enrich a List | `/enrich-list` | Executive |
-| Follow-Up Sweep | `/follow-up-sweep` | Turbo |
-| Meeting Prep | `/meeting-prep` | Turbo |
-| Phone Capture | `/phone-capture` | Turbo |
-| Pipeline Dashboard | `/pipeline-dashboard` | Professional |
-| Pipeline Review | `/pipeline-review` | Turbo |
-| Proof Points | `/proof-points` | Turbo |
-| Record Check | `/record-check` | Professional |
-| Save Plan | `/save-plan` | Turbo |
-| What We Heard | `/what-we-heard` | Turbo |
-
-Older templates (Actions, Opportunity Automation, Call Coaching, Deal
-Coaching, and others) also live there. Account Map and the enablement skills
-are Day AI–internal and don't appear in customer workspaces. See
+**What's in Day AI's library** (every skill, its roles, minimum tier and
+whether it runs on its own) is in [`SKILL_LIBRARY.md`](SKILL_LIBRARY.md),
+verified against the product with a date on it. `list_catalog` on an agent
+is the live answer and wins if they disagree. Retired templates (Actions,
+Opportunities: Creation and Stage Movement) keep working where already added
+but can't be added again; skills Day AI is still piloting internally aren't
+offered to customers. Some templates are **admin-only** (CRM Setup for
+HubSpot and Salesforce): only an Admin or Owner can add them. See
 [`playbooks/deploy-library-skills.md`](playbooks/deploy-library-skills.md).
+
+### Loops
+
+The library's **Loops** section holds four skills (Discovery, Objection
+Handling, Messaging, Competitive Positioning) that each keep one shared
+enablement page current from the team's calls. What the harness relies on:
+
+- Professional and up, offered in every workspace, added as the agent's own
+  copy. Each runs weekly (one automated slot) and notifies its owner by
+  email by default.
+- They run with **Private Data Access off**, so they read only recordings
+  and emails shared with the workspace; private calls never reach the shared
+  page.
+- **Finding the page:** an attached page first (the one whose attachment
+  instruction starts "Enablement Loop page", or the only attached page);
+  otherwise a page with the exact title in the workspace-shared folder the
+  skill's settings name; otherwise the Loop creates the page and folder on
+  its first run (with a 30-day backfill) and attaches the page to itself.
+  An attached page that doesn't follow the Loop's template is adopted as it
+  is: only missing sections are added. The folder and schedule are in the
+  skill's settings; read them with `manage_skills → get` rather than
+  assuming them.
+- **What a run may change:** evidence bullets, new Emerging items, conflict
+  flags quoting both sides, promotions once an item has evidence from 3 or
+  more calls at 3 or more accounts, and core changes only with outcome
+  evidence. It never replaces the page, deletes evidence or renumbers items,
+  and changes at most 10 items a run. Every run that reads a call names it
+  in the page's Changelog, which is how the next run skips it.
+- Nothing stops two people running the same Loop on the same page; they
+  would count the same calls twice. Check before adding one.
 
 ## The Day AI MCP surface (what this harness can and can't do)
 

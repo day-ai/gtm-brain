@@ -19,3 +19,8 @@
 # Scratch
 tmp/
 *.log
+
+# Working copy of the team's Day AI knowledge pages (/sync-pages pull).
+# Can hold pricing, customer names and call quotes, so it stays out of the
+# public template. /setup-gtm-brain removes this line once the repo is private.
+brain/
