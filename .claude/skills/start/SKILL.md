@@ -49,6 +49,17 @@ Call `manage_workspace_members` with `action: "list_configuration"`.
 
 ---
 
+## Step 1b: Refresh what Day AI says today
+
+Connected only; skip it pre-signup. Before planning, make sure the harness reads the team's current pages, not last week's copy. Run `/sync-pages pull` in its quick form:
+
+- **Knowledge pages** (`brain/`, if folders are set up in `planning/.pages-sync.json`): list the folders and read only pages that are new or changed since the last pull. Report one line: "Refreshed {n} knowledge pages: {k} changed ({page}: {what changed, from its Changelog})". If no folders are set up and the workspace has shared knowledge folders, offer to set them up once; don't block on it.
+- **The plan**, when `planMaster` is `day-ai` (no shared repo): pull the plan and initiative pages that changed, showing diffs before overwriting anything local.
+
+This only writes local files and never overwrites a local edit without showing it. If the pull fails or Page tools aren't available, say so in one line and carry on. With many changed pages, it follows `/sync-pages`'s cost rule (subagents, index first).
+
+---
+
 ## Step 2 — Take stock of the initiatives
 
 Read every `initiatives/*.md` (skip `README.md` and `TEMPLATE.md`). Parse the frontmatter of each.
@@ -96,6 +107,7 @@ For each `NEW` or `IN_PROGRESS` initiative in scope, read its **Plan of attack**
   - needs the plan vs. workspace gap → `/audit`
   - needs changes deployed (invites, identities, skills) → `/implement` *(previews first; Owner/Admin)*
   - needs the plan published → `/sync-pages`
+  - needs a playbook kept current from calls (a loop) → `/build-loop`
 - **`PAUSED` / `CANCELLED` / `SUCCEEDED`** → don't act. For `SUCCEEDED`, if your Step-2 verification shows a criterion is no longer true, flag the regression.
 
 **Never write to the workspace from `/start` directly.** `/start` orchestrates and reads; the skills it hands off to (`/implement` especially) own their own preview-then-approve gate. Deploying changes always goes through `/implement`.
@@ -126,7 +138,7 @@ Your initiatives in `initiatives/` and the plan in `planning/` are yours to edit
 
 ## Notes
 
-- **`/start` reads and orchestrates; it doesn't deploy.** No invites, no agent edits, no skill writes happen here — those go through `/implement`, which previews first. `/start` is safe to run anytime.
+- **`/start` reads and orchestrates; it doesn't deploy.** No invites, no agent edits, no skill writes, no page writes happen here (Step 1b only refreshes local copies) — those go through `/implement`, which previews first. `/start` is safe to run anytime.
 - **Verify, don't assume.** An initiative's `status` field is the operator's claim; the `success_criteria` checked against the workspace are the truth. When they disagree, surface it.
 - **Respect the cost principle.** When an initiative's plan implies adding agents, carry its value-vs-cost case through — `/agent-audit` and `/implement` total the agent/tier bill before anything deploys.
 - **First run, connected = the bootstrap initiative.** On a fresh connected clone `/start` walks bootstrap's plan: connect → identify people → scaffold the plan, then point at `/agent-audit` and beyond. It should feel like a ~10-minute orientation, not an exhaustive planning session — depth comes later via `/plan`.

@@ -47,7 +47,7 @@ All URLs are `https://day.ai/guides/<slug>`.
 | What GTM agents are | [gtm-ai-agents](https://day.ai/guides/gtm-ai-agents) | introducing the agents-as-job-functions idea |
 | Organize a team of agents | [organize-a-team-of-gtm-ai-agents](https://day.ai/guides/organize-a-team-of-gtm-ai-agents) | Gate 5 fleet design, delegation, the Chief of Staff pattern |
 | Deploy one skill to every rep | [deploy-a-claude-skill-to-your-team](https://day.ai/guides/deploy-a-claude-skill-to-your-team) | a team-wide Managed or Template library skill; pairs with `playbooks/deploy-library-skills.md` |
-| Skills that improve from use | [self-improving-gtm-workflows](https://day.ai/guides/self-improving-gtm-workflows) | explaining the living-guide flywheel or a producer skill |
+| Skills that improve from use | [self-improving-gtm-workflows](https://day.ai/guides/self-improving-gtm-workflows) | explaining loops (the living-guide flywheel) or `/build-loop` |
 | Evaluate agents before rollout | [grade-your-ai-agent-setup](https://day.ai/guides/grade-your-ai-agent-setup) | before `/implement` widens a pilot; complements `/agent-audit` |
 | GTM engineer or agents | [hire-a-gtm-engineer-or-use-tools](https://day.ai/guides/hire-a-gtm-engineer-or-use-tools) | a leader is weighing headcount against agents |
 | RevOps jobs as agents | [best-ai-tools-for-revops](https://day.ai/guides/best-ai-tools-for-revops) | designing agents for a RevOps lead (pipeline upkeep, hygiene, forecasts) |

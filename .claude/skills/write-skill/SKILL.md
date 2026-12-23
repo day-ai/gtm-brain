@@ -128,7 +128,7 @@ At run time the skill gets an **Attached Context** list (each page or folder wit
 - **A page and a skill disagree.** On facts, the page wins. On what the skill does, the skill decides. "The stricter rule wins" applies only to what an agent may write to records.
 - **A fact nobody has decided** (which of two fields is deal value, say). Put it in neither the page nor the skill. Ask, and keep it as an open question in the rollout record until the team decides.
 
-**Living guides** (a discovery guide, a demo guide, an objection playbook) follow the same rules: consumer skills attach the guide and point to it, so every improvement reaches them without a redeploy. Producer-side skills (the Playbook Editor pattern) review recent calls **against the current guide** and propose targeted page edits with the evidence, never a wholesale rewrite.
+**Living guides** (a discovery guide, a demo guide, an objection playbook) follow the same rules: consumer skills attach the guide and point to it, so every improvement reaches them without a redeploy. The skill that keeps a guide current is a **loop**: use a Skill Library Loop when one covers the topic, and the template in `.claude/skills/build-loop/custom-loop.md` when none does (`/build-loop` decides). Either way it reads recent calls **against the current guide** and makes or proposes targeted edits with the evidence, never a wholesale rewrite.
 
 ## Day AI language conventions
 
@@ -161,7 +161,7 @@ After drafting, before deploying, check every one:
 
 ## Before you write: is it already in the library?
 
-Day AI ships maintained library templates for the most common GTM jobs: Meeting Prep, Deal Brief, Deal Follow-Up, Follow-Up Sweep, Pipeline Review, Pipeline Dashboard, CRM Cleanup, Record Check, Customer Health, and more (`docs/PRODUCT_FACTS.md`). If one does the job, adding it beats writing a new prompt (`docs/playbooks/deploy-library-skills.md`). Write a custom skill when the company's own process or language must shape the job; put its shared facts in attached Pages. When you do, read the matching template first: it's a strong reference for handling missing data, repeats, and sensitive topics.
+Day AI's Skill Library covers the most common GTM jobs, by role: [`docs/SKILL_LIBRARY.md`](../../../docs/SKILL_LIBRARY.md) lists every skill a workspace can add, Loops included (confirm with `manage_skills → list_catalog` on the agent). If one does the job, adding it beats writing a new prompt (`docs/playbooks/deploy-library-skills.md`). Write a custom skill when the company's own process or language must shape the job; put its shared facts in attached Pages. When you do, read the matching template first: it's a strong reference for handling missing data, repeats, and sensitive topics.
 
 ## Config that ships with the prompt
 

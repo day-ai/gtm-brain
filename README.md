@@ -92,7 +92,7 @@ GTM Brain runs across **three planes**, and it's worth keeping them straight:
 | Plane | What it holds | Who it's for | How it syncs |
 |-------|---------------|--------------|--------------|
 | **Your private GitHub repo** | The authored source of truth: the plan, the initiatives, `PEOPLE.md` | The **operators** who run the harness | `git push` / `git pull` |
-| **Day AI Pages** | A published, readable mirror of the plan and active initiatives | The **whole company** | `/sync-pages` |
+| **Day AI Pages** | The published plan and active initiatives, and the team's knowledge pages (playbooks, messaging, positioning), which people and loops edit in Day AI | The **whole company** | `/sync-pages` (`pull` copies knowledge pages into `brain/`) |
 | **Your Day AI workspace** | The live execution surface: members, agents, skills | Everyone, via their agents | the Day AI MCP (`/implement`) |
 
 `day-ai/gtm-brain` is the public harness source, not an enabled GitHub template.
@@ -102,7 +102,9 @@ and remotes. Once it does, the team should:
 1. **Keep the team repo private.** The planning layer contains revenue strategy, forecasts, and candid notes about teammates that don't belong in a public repo.
 2. **Add your operators as collaborators.** The people who actually run the harness — typically a small group: CRO, RevOps, chief of staff. They each clone the repo and work against the same `main`.
 3. **Keep it in sync like any shared repo.** `git pull` before you start, `git push` when you've updated the plan, an initiative, or `PEOPLE.md`. The repo is how operators stay aligned on *what the business is doing*; Day AI Pages is how the rest of the company reads it; the workspace is where it executes.
-4. **Pull harness improvements (optional).** Keep `https://github.com/day-ai/gtm-brain.git` as `upstream`, so new skills and agent definitions can be merged with `git pull upstream main`.
+4. **Work off the live pages.** Knowledge pages are mastered in Day AI. `/start` refreshes the working copy in `brain/` each session, reading only pages that changed, and `/sync-pages push` sends approved edits back as targeted changes. `brain/` is git-ignored in the public template; the setup skill un-ignores it once your repo is private.
+5. **No shared repo?** Two people can each run their own clone and share through Day AI alone: `/sync-pages` then treats the plan pages in Day AI as the master (`planMaster: day-ai`), pulls before planning, and pushes only what you changed.
+6. **Pull harness improvements (optional).** Keep `https://github.com/day-ai/gtm-brain.git` as `upstream`, so new skills and agent definitions can be merged with `git pull upstream main`.
 
 > The `bootstrap-day-ai` initiative (the connected-mode default) tracks this: "the team's private repo exists and the operators can sync" is one of its success criteria, so `/start` will check it's actually set up.
 
@@ -135,7 +137,8 @@ and remotes. Once it does, the team should:
 │  Invite the right people at the right roles                            │
 │  Give each person the agents they should have, with strong identities  │
 │  Deploy role-specific skills that do real work on a schedule           │
-│  Sync planning docs to/from Day AI Pages                               │
+│  Keep playbook pages improving from calls (loops)                      │
+│  Sync the plan and knowledge pages to/from Day AI Pages                │
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -183,7 +186,8 @@ Three subagents do the work. You rarely invoke them directly — the skills belo
 | **`/implement`** | Turn the plan, audit, and agent designs into real changes: invites, agent identity, and deployed skills. Always previews before it writes. **Preflight mode** applies the `rollouts/preflight/` payload at connect time, first-win slice first, privacy guidance reviewed with the operator before invites go out. |
 | **`/brain-health`** | The brain's own health loop: builds a binding manifest, compares the brain's files against the live workspace, and reports drift and breakage. Proposals only; never applies a change. |
 | **`/write-skill`** | The teaching guide for authoring a single high-quality skill prompt. Read before any skill is written. |
-| **`/sync-pages`** | Sync the planning documents to/from Day AI Pages so the rest of your company can see them. |
+| **`/build-loop`** | Make a playbook page improve itself from your team's calls: checks what's there, adds a Skill Library Loop when one fits (or builds a custom loop when none does), attaches the page to the skills that should read it, and tests it before you trust it. |
+| **`/sync-pages`** | Publish the plan and initiatives to Day AI Pages, pull the team's live knowledge pages into `brain/`, and push approved edits back without overwriting anyone's work. |
 | **`/build-app`** | Vibe-code a custom app or integration on the public [Day AI SDK](https://github.com/day-ai/day-ai-sdk) — for outcomes that need a real UI, an external automation, or a mashup the workspace can't express. Clones the SDK and builds from its example templates. |
 
 ---
@@ -228,7 +232,8 @@ gtm-brain/
 ├── .claude/
 │   ├── agents/               ← gtm-strategist, agent-implementor, data-analyst
 │   └── skills/               ← start, discover, plan, agent-audit, design-agent, audit,
-│                                implement, brain-health, write-skill, sync-pages, build-app
+│                                implement, brain-health, write-skill, build-loop, sync-pages,
+│                                build-app
 ├── initiatives/
 │   ├── README.md             ← what an initiative is: schema, statuses, lifecycle
 │   ├── TEMPLATE.md           ← copy this to start a new initiative
@@ -240,6 +245,7 @@ gtm-brain/
 │   ├── COMPANY_PLAN.md       ← layer 1: goals, forecasts, plans
 │   ├── STRATEGY.md           ← layer 2: CRO-level strategy & direction
 │   └── OUTCOMES.md           ← layer 3: concrete, fine-grained outcomes
+├── brain/                    ← working copy of your Day AI knowledge pages + INDEX.md (git-ignored until private)
 ├── workspace/
 │   ├── PEOPLE.md             ← who's who: roster, operator, activation owners
 │   ├── TECH_STACK.md         ← every system a customer touches; migration + call-capture posture
@@ -247,6 +253,7 @@ gtm-brain/
 ├── docs/
 │   ├── INSTRUCTION_ARCHITECTURE.md ← where every rule lives: workspace → agent → skill → prompt
 │   ├── CONNECTORS.md         ← what Day AI connects to and imports from
+│   ├── SKILL_LIBRARY.md      ← every Day AI Skill Library skill: roles, tier, what it does; Loops marked
 │   ├── PRODUCT_FACTS.md      ← tiers, slots, campaigns, dashboards, library, MCP surface: what's gated on what
 │   ├── GUIDES.md             ← use case → day.ai/guides link, for best practice the brain points to rather than copies
 │   ├── EMAIL_SHARING_RULES.md ← which email sharing rule wins (labels, address, domain)

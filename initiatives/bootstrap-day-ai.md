@@ -49,14 +49,14 @@ The seven `success_criteria` above, checked against reality, not config:
 ## Plan of attack
 Run in order; `/start` orchestrates this and reports progress against the criteria each time.
 
-1. **Stand up the shared repo.** Run `/setup-gtm-brain` to create the team's own **private** repo and add the operators as collaborators (README → "Your team's GTM Brain repo"). Confirm they can pull/push. This is the prerequisite that lets operators stay in sync. *(criterion 1)*
+1. **Stand up the shared repo.** Run `/setup-gtm-brain` to create the team's own **private** repo and add the operators as collaborators (README → "Your team's GTM Brain repo"). Confirm they can pull/push. This is the prerequisite that lets operators stay in sync. A team that deliberately shares through Day AI alone (each operator on their own clone) records that decision in the Log; criterion 1 is then met by `/sync-pages` running with `planMaster: day-ai`, which makes the plan pages in Day AI the shared copy. *(criterion 1)*
 2. **Connect + confirm role.** `manage_workspace_members → list_configuration`. Hard gate — if it fails, stop and fix the MCP connection (see the README). Report role and what it allows. *(criterion 2)*
 3. **Identify the cast** — spawn `gtm-strategist` to build `workspace/PEOPLE.md` from the roster, agent map, and suggested invites. Confirm placements with the operator. *(criterion 3)*
 4. **Scaffold the plan** — `gtm-strategist` does a light first pass at the three planning docs through a short interview. Depth comes later via `/plan`. *(criterion 4)*
 5. **`/agent-audit`** — `data-analyst` scores how well the workspace uses Day AI's agents today and hands back a prioritized, costed path: who's missing, who needs which agents, which skills/identities are weak. *(criteria 5–6)*
 6. **`/design-agent`** for each gap — design the missing agents (every seller's Coach + CRM Data Nerd first), each with a value-vs-cost case.
 7. **`/implement`** — invite the right people, tune identities, deploy skills. Previews before it writes; surfaces the agent/tier bill before deploying.
-8. **`/sync-pages`** — publish the plan to Day AI Pages. *(criterion 7)*
+8. **`/sync-pages`**: publish the plan to Day AI Pages *(criterion 7)*, and pick the knowledge folders to pull into `brain/` so the harness works from the team's live playbooks. If the plan already lives in Day AI (a team without a shared repo), pull it first and adopt those pages instead of publishing new ones.
 
 ## Cost
 The setup work itself is free, and so are invites — Day AI bills per agent, not per seat. Closing criterion 5 is not free: each agent added is billed at its tier, and the tier must carry that agent's automated skills (one slot each; two per campaign it works). Tier choice follows `docs/playbooks/choose-a-tier.md`. `/agent-audit` and `/implement` total this bill and surface `navigate_to_billing` before anything is deployed — the operator approves the cost, not just the change. An agent added here pays for itself by delegating a real slice of someone's week; one added to move the count is waste.
