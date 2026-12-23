@@ -40,7 +40,7 @@ Do all of this before recommending anything. Each check has a wrong answer that 
 1. **The page.** Read `brain/INDEX.md` if it exists (`/sync-pages pull brain` keeps it current), then `search_objects` on `native_page` for the topic and `read_page` the candidates. A team that already has a "First Call Guide" should keep it: the loop adopts that page, it doesn't start a second one. Note the page's owner and whether it's shared with the workspace (`get_share_url`).
 2. **A loop already running.** List skills across the workspace (`assistant_settings → list`, then `manage_skills → list` per agent; Admin/Owner sees every agent). Look for a library Loop on the same topic (its slash command, e.g. `loop-discovery`) and for any skill that attaches the page and edits it. **If someone already runs this loop, don't add a second one**: two owners running the same Loop read the same calls and count them twice. Offer to attach the page to more skills instead, or to move the loop to the right owner.
 3. **Calls it can see.** Loops that write a shared page read only **recordings shared with the workspace**, so nothing private ends up on the page. `search_objects` on `native_meetingrecording` for the last 30 days and estimate how many on-topic calls are shared. Under about 5 a week, say the loop will be quiet most weeks, and point to the fix (recording and sharing settings: `workspace/TECH_STACK.md`, `workspace/PRIVACY.md`) before building it.
-4. **A free slot.** The loop runs on the page owner's agent and takes one automated slot on it (`assistant_settings → list` shows the tier; count enabled SCHEDULE and EVENT skills). A Professional agent has five: the four library Loops plus a daily briefing fill it. If the owner's agent is full, say which skill would have to give way, or recommend a different host, with the cost (`docs/playbooks/choose-a-tier.md`). Loops need Professional or higher.
+4. **A free slot.** The loop runs on the page owner's agent and takes one automated slot on it (`assistant_settings → list` returns each agent's tier and `automatedSkillSlots` with `max`, `used` and `free`). A Professional agent has five: the four library Loops plus a daily briefing fill it. If the owner's agent is full, say which skill would have to give way, or recommend a different host, with the cost (`docs/playbooks/choose-a-tier.md`). Loops need Professional or higher.
 
 Report the four findings in four lines before going on.
 
@@ -69,7 +69,7 @@ When unsure, start with proposes; move to edits once the owner trusts the propos
 
 This is the existing path in [`docs/playbooks/deploy-library-skills.md`](../../../docs/playbooks/deploy-library-skills.md). Preview, then on approval:
 
-1. **Add it to the page owner's agent**: `manage_skills → list_catalog` with `targetAssistantId`, then `add_from_catalog` with the Loop's catalog id. One owner per loop.
+1. **Add it to the page owner's agent**: `manage_skills → list_catalog` with `targetAssistantId`, then `add_from_catalog` with `skillId` set to the Loop's catalog `id` (e.g. `day-library-template-loop-discovery`). One owner per loop.
 2. **Attach the team's page before the first run.** `manage_skills → get` the new skill, then `update` with `attachmentChanges` upsert of the page id and the instruction `Enablement Loop page: the page this loop maintains.` An attached page is the first place a Loop looks, so it adopts that page, adds only the sections its template lacks, and never creates a second one. Without it, the Loop makes its own page in the folder its settings name, and the team ends up with two playbooks.
 3. **Read its settings** (`manage_skills → get`): the folder, schedule and channel it names. Don't assume them; they change between versions. Point the channel where the owner will see it.
 4. If there's no page yet, let the Loop create one on its first run (it backfills 30 days), and attach it to the consumers afterwards (Step 4).
@@ -102,7 +102,7 @@ A loop needs a person, and the setup names them:
 
 ## Step 6: Test before trusting it
 
-1. **A run over a past window.** Ask the owner to run it in chat with an explicit range ("`/loop-discovery` for calls from Nov 2 to Nov 13"), or run it yourself if you're the owner. Compare what it found with what the team knows happened on those calls. Wrong calls picked, invented quotes or a page rewrite are stop-and-fix findings.
+1. **A run over a past window.** Ask the owner to run it in chat with an explicit range ("`/loop-discovery` for calls from Nov 2 to Nov 13"), or run it yourself when the operator owns the agent: `activate_skill` loads the skill's prompt, its attached pages and its data scope into this session, and you follow it with the same tools. Compare what it found with what the team knows happened on those calls. Wrong calls picked, invented quotes or a page rewrite are stop-and-fix findings.
 2. **A second run over the next window** for a custom loop: no call counted twice, and anything rejected on the decision log stays gone.
 3. **The first scheduled run.** After it should have fired, `manage_skills → get_history` on the skill: it fired, the output is substantive (or the one-line quiet note), the page changed only as its rules allow, and `notification.delivered` is true. Don't call the loop live from the schedule existing.
 

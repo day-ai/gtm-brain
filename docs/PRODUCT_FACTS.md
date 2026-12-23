@@ -241,9 +241,12 @@ embed it.
 - **Editing safely.** `update_page` has targeted modes (`oldContentMatch` +
   `newContentReplace`; `insertContentHtml` with `after_match` or
   `before_match`; `tableOperations`) and a full replace. `oldContentMatch`
-  must match exactly one place on the page, so anchor on a unique snippet.
-  A full replace accepts `baseVersion` (the `updatedAt` from your latest
-  `read_page`) and is rejected if the page changed since; targeted edits
+  must match exactly one place on the page (a snippet found in several
+  places is refused), so anchor on a unique snippet. An insert can't put a
+  paragraph in the middle of a list item.
+  A full replace needs proof you read the page (`oldContentMatch` or
+  `refreshFirst`) and accepts `baseVersion` (the `updatedAt` from your
+  latest `read_page`): it is rejected if the page changed since; targeted edits
   have no version check, so re-read right before editing.
 - **A skill created over the MCP starts with Private Data Access on** (it
   can read the owner's private calls and email), and the MCP can't change
@@ -419,7 +422,7 @@ Two kinds of library skill exist:
 
 **Adding one skill to one agent** (a Day AI template or a workspace-library
 skill) is `manage_skills → list_catalog` on that agent, then
-`add_from_catalog` with the catalog id, the same as **Add skill** in Day AI.
+`add_from_catalog` with `skillId` set to the catalog item's `id`, the same as **Add skill** in Day AI.
 It works on agents the caller owns, or on any agent for an Admin/Owner;
 Managed skills can only be added by an Admin/Owner. Templates become the
 agent's own copy. It runs only when the user asks for it directly, never
