@@ -521,7 +521,7 @@ How-to: [`playbooks/set-up-teams-in-the-admin-console.md`](playbooks/set-up-team
   **Deploy**. Deploy can create agents, which are billed per agent at their
   tier. Deploys are listed on **Activity**.
 - **Over the Day AI MCP:** teams can be read (`read_workspace_teams`,
-  pending) but not created or changed. `manage_skills deploy` / `undeploy`
+  Admins and Owners only) but not created or changed. `manage_skills deploy` / `undeploy`
   over the MCP apply right away and skip Changes; in a console workspace the
   result links the deploy.
 - **In the app:** with the console open, an Admin can ask the agent (the
@@ -553,10 +553,9 @@ caller's own agents (CLAUDE.md, "The three operator states").
     navigate_to_billing)
   - `manage_workspace_instructions` (list_configuration, update; **7500
     characters**)
-  - `read_workspace_teams` (list_teams, get_team; read-only). **Pending:**
-    being added to the Day AI MCP; use it only if it's in the connected tool
-    list. Listed only for Admins and Owners in a workspace with the Admin
-    console. See "Teams and the Admin console" below.
+  - `read_workspace_teams` (list_teams, get_team; read-only). Listed only
+    for Admins and Owners in a workspace with the Admin console. See "Teams
+    and the Admin console" below.
 - **Content:** `create_page`, `update_page`, `read_page`, `search_page`,
   `create_or_update_folder`, `read_folder`, `move_to_folder`,
   `get_share_url`, `create_chart` (a static chart for a page).

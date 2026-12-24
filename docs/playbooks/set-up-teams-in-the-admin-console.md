@@ -32,7 +32,7 @@ The harness works through the Day AI MCP. For teams, that splits the work:
 
 | Through the Day AI MCP (the harness) | Only in the Admin console (or the in-app agent, below) |
 |---|---|
-| **Read teams** with `read_workspace_teams`: every team with how many skills and Agent Templates it has (`list_teams`), and one team's members and their agents, its skills and who is missing each, and its Agent Templates and who has an agent from each (`get_team`). *Pending: see the note below.* | Create a team, rename it, delete it |
+| **Read teams** with `read_workspace_teams`: every team with how many skills and Agent Templates it has (`list_teams`), and one team's members and their agents, its skills and who is missing each, and its Agent Templates and who has an agent from each (`get_team`). Listed only for Admins and Owners in a workspace with the Admin console. | Create a team, rename it, delete it |
 | Members and roles: `manage_workspace_members` (invite, change role, remove) | Add people to a team or take them off |
 | Deploy and undeploy workspace-library skills to people's agents: `manage_skills → deploy` / `undeploy`. Over the MCP these **apply right away**; they don't go through **Changes**. In a workspace with the console, the result carries a link to the deploy (on **Activity**); give it to the operator. | Choose a team's skills and Agent Templates |
 | | Review **Changes** and press **Deploy** |
@@ -42,12 +42,12 @@ the harness writes down what the team should be (name, people, skills,
 Agent Templates) and the operator builds it in the console, using the steps
 below. Then the harness reads it back to verify.
 
-> **Pending:** `read_workspace_teams` is being added to the Day AI MCP and may
-> not be in your connected tool list yet. Check the tool list: if it isn't
-> there, teams can't be read over the MCP either, so ask the operator to
-> check the team in the console (Step 5) and report what it shows. The tool
-> is listed only for Admins and Owners in a workspace with the Admin console;
-> for anyone else it doesn't exist.
+> **Who sees `read_workspace_teams`:** it's on the Day AI MCP in workspaces
+> with the Admin console, for Admins and Owners only; for anyone else it
+> doesn't exist. If it isn't in your connected tool list, the operator isn't
+> an Admin/Owner there or the workspace doesn't have the console: ask the
+> operator to check the team in the console (Step 5) and report what it
+> shows.
 
 ## Step 1: Create the team
 
@@ -110,7 +110,7 @@ splits people into **Has it**, **In Changes**, **Missing** and **Couldn't
 check**. Agent Templates show who **Already has one**, who is **In Changes**,
 and who has **No agent yet**.
 
-When the read tool is in the connected tool list, the harness checks the same
+The harness checks the same
 coverage with `read_workspace_teams` → `get_team`: a person in a skill's
 `missingPeople` or a template's `withoutPeople` still needs it.
 
