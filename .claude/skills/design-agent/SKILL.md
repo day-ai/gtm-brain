@@ -53,7 +53,7 @@ The archetype is the skeleton. The flesh — the company, the person, the pipeli
 
 Reference material the skills rely on (pipeline definitions, field maps) lives in attached Pages, not the prompt (`/write-skill`, "Reference material lives in Pages").
 
-**Check the flywheel.** If the agent preps meetings (a Coach especially), look for the living guide pages its prep should read — workspace-shared Pages like a discovery guide (`search_objects`, then `read_page`; the pattern is in `.claude/agents/data-analyst.md`). If a guide exists, the prep skill **attaches** it (`attachmentChanges`) and names it in the prompt. If none exists, or nobody owns updating it, say so in the spec's **Notes**: the operator likely wants the producer side — a Playbook Editor skill that reviews calls against the guide — designed next, or the flywheel never spins.
+**Check the flywheel.** If the agent preps meetings (a Coach especially), look for the living guide pages its prep should read — workspace-shared Pages like a discovery guide (`search_objects`, then `read_page`; the pattern is in `.claude/agents/data-analyst.md`). If a guide exists, the prep skill **attaches** it (`attachmentChanges`) and names it in the prompt. If none exists, or nothing keeps it current, say so in the spec's **Notes**: the operator likely wants a loop on that guide next (`/build-loop`, which prefers a Skill Library Loop), or the guide goes stale.
 
 ## Step 3 — Write the identity (this is the agent's definition)
 
@@ -67,7 +67,7 @@ The identity fields are the agent's operating brief, the brief in `personalityNo
 
 ## Step 4 — Design the starter skills
 
-1–3 skills that make the agent real on day one. First check Day AI's library templates (`docs/playbooks/deploy-library-skills.md`): if Meeting Prep, Deal Follow-Up, Pipeline Review, or another template already does a starter skill's job, specify the template instead of a new prompt. Read `.claude/skills/write-skill/SKILL.md` and write each custom prompt to that bar. Favor **push-mode** skills (scheduled or event-triggered, delivered to Slack/email) — an agent whose skills only run when asked isn't automation. For each skill: name, slash command, trigger (with cadence/event + timezone), channel, and the full prompt. Respect the target agent's **tier budget** for automated skills — propose the highest-value one or two, not a pile of thin ones.
+1–3 skills that make the agent real on day one. First check the Skill Library for the person's role (`docs/SKILL_LIBRARY.md`, then `manage_skills → list_catalog` on their agent): if Meeting Prep, Deal Follow-Up, Pipeline Review, a Loop, or another library skill already does a starter skill's job, specify it instead of a new prompt (`docs/playbooks/deploy-library-skills.md`). Read `.claude/skills/write-skill/SKILL.md` and write each custom prompt to that bar. Favor **push-mode** skills (scheduled or event-triggered, delivered to Slack/email) — an agent whose skills only run when asked isn't automation. For each skill: name, slash command, trigger (with cadence/event + timezone), channel, and the full prompt. Respect the target agent's **tier budget** for automated skills — propose the highest-value one or two, not a pile of thin ones.
 
 ## Step 5 — Write the spec
 

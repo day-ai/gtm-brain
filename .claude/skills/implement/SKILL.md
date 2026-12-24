@@ -33,7 +33,7 @@ Scope the run to what the argument names (a person, a team, an outcome, or "the 
    - `<date>-audit/REPORT.md` — plan-vs-workspace gaps from `/audit`.
    - `<date>-<person>-<archetype>/AGENT.md` — deployment-ready agent specs from `/design-agent`.
 
-   If there's no recent audit or spec for the scope, run `/agent-audit` or `/audit` first (or spawn one inline) — don't implement blind. Note which initiative's criteria this change set moves; you'll report progress against it at the end.
+   If there's no recent audit or spec for the scope, run `/agent-audit` or `/audit` first (or spawn one inline) — don't implement blind. **Exception: a single small change** (one page, one skill edit or attachment, one loop) needs no prior audit: check just what that write needs (the target exists, nothing already does it, a free slot if it's automated), preview it, and go. That's how `/start`'s first win and `/build-loop` ship in session one. Note which initiative's criteria this change set moves; you'll report progress against it at the end.
 
 ---
 
@@ -65,7 +65,7 @@ Present the full change set to the operator, organized as:
 - **Agent identity edits** — per person, the from → to for each field.
 - **Skills** — for each: target agent, scope (agent vs. workspace_library), trigger, channel, the plan outcome it serves, and the **full prompt text**. Show enough that the operator can read what their teammate will actually receive.
 - **Pages, dashboards & folders** — any guide pages, live dashboard pages, or shared folders the set creates or edits: title, folder + sharing (pages are private unless shared), and for updates the targeted before → after. For dashboards, each widget's question, source/measure/grouping, and the field ids it uses (`docs/playbooks/build-a-dashboard.md`). Flywheel deploys create the folder and guide page before the skills that attach them.
-- **Library templates**: any Day AI templates the set relies on, as a list of which template goes on which agent, with its schedule and channel; on approval each is added with `manage_skills → add_from_catalog` (`docs/playbooks/deploy-library-skills.md`).
+- **Library skills** (`docs/SKILL_LIBRARY.md`): any Day AI library skills the set relies on, Loops included, as a list of which template goes on which agent, with its schedule and channel; on approval each is added with `manage_skills → add_from_catalog` (`docs/playbooks/deploy-library-skills.md`).
 - **Workspace instructions** — the full **current text → proposed text**. It's one shared record (7500-char platform cap; keep it near ~3000) and `update` replaces the whole thing, so the operator must see exactly what survives.
 - **Cost** — what this change set costs: new agents and their tiers, any tier change required to fit the automated skills (slots per agent before → after) or a tool the work needs, and which items are free (invites, re-engages, identity rewrites, skills within an existing agent's slots). Surface `navigate_to_billing` if a new agent or tier change is needed. Price per CLAUDE.md's pricing rules: tier and slot reads from the workspace when connected (no MCP tool returns prices; `navigate_to_billing` only names the billing page), https://day.ai/pricing for figures, and the full agents × tier total is shown, never a unit price. The operator should see the bill before approving, not discover it at deploy time.
 

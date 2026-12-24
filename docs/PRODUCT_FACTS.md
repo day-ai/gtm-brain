@@ -19,7 +19,9 @@ matching Day AI guide from [`GUIDES.md`](GUIDES.md).
 
 **Last verified:** 2026-11-18, against the Day AI product source and
 https://day.ai/pricing. Delegation and cross-agent reads were verified
-2026-11-22.
+2026-11-22. Page editing limits, `search_page`, meeting-recording
+fields, skill delivery and agent instruction versions were verified
+2026-12-24 against daydotai main.
 
 ---
 
@@ -223,7 +225,16 @@ embed it.
   act, so always confirm it with the operator.
 - Over the MCP, send page HTML inline as `pageHtmlContent`. `pageHtmlFileId`
   takes a file from Day AI's own code sandbox, and `execute_code` isn't on the
-  MCP.
+  MCP. Inline HTML over about **8,000 characters** is cut off at the output
+  token limit and the call is discarded, so create a long page short (its
+  headings and first section) and append each further section with
+  `update_page` `insertContentHtml`.
+- **Finding vs. searching.** `search_objects` on `native_page` finds pages.
+  `search_page` searches inside one page you already have (like grep on one
+  file): **1 to 5 queries** per call, each at most **12 words and 200
+  characters**, never empty; unquoted words must all appear in the same
+  block, and "double quotes" match an exact phrase. It returns snippets with
+  `read_page` cursors, and a no-match result is definitive.
 - `get_share_url` returns a page's link. `read_folder` and `move_to_folder`
   manage filing.
 - `set_sharing` switches a page, dashboard, visualization, or saved query
@@ -232,6 +243,33 @@ embed it.
   skills that attach it: the first call then changes nothing and lists those
   skills; call again with its `impactRevision` once the operator agrees.
   Public links stay in Day AI's Share popover.
+- **Reading pages for a sync.** `read_folder` lists a folder's pages with
+  each page's `updatedAt` and `isDashboard`, and with `depth` (up to 5) the
+  nested folders too, in one call of at most 200 entries in total (`hasMore`
+  says when there are more). `read_page` returns the body in chunks
+  (`nextCursor` until `hasMore` is false) and the page's `updatedAt`, which
+  serves as its version.
+- **Editing safely.** `update_page` has targeted modes (`oldContentMatch` +
+  `newContentReplace`; `insertContentHtml` with `after_match` or
+  `before_match`; `tableOperations`) and a full replace. `oldContentMatch`
+  must match exactly one place on the page (a snippet found in several
+  places is refused), so anchor on a unique snippet. An insert can't put a
+  paragraph in the middle of a list item, and a block insert anchored
+  partway through an element (or one that would leave an empty element) is
+  refused: anchor on a whole heading or paragraph. Table, row and cell tags
+  are refused in a match; change tables with `tableOperations` (up to 20 per
+  call). The recovery for each refusal is in CLAUDE.md ("Editing pages
+  safely").
+  A full replace needs proof you read the page (`oldContentMatch` or
+  `refreshFirst`) and accepts `baseVersion` (the `updatedAt` from your
+  latest `read_page`): it is rejected if the page changed since; targeted edits
+  have no version check, so re-read right before editing. A replace that
+  shrinks the page below 20% of its size also needs
+  `confirmMajorContentReduction: true`.
+- **A skill created over the MCP starts with Private Data Access on** (it
+  can read the owner's private calls and email), and the MCP can't change
+  that. A skill that writes a shared page should have it turned off by its
+  owner in Day AI.
 - `get_member_sharing_settings` (Admin/Owner) reads every member's email and
   meeting sharing setup, the Sharing column of the Members tab.
 
@@ -271,7 +309,15 @@ record with `search_objects` first; never guess an id.
   characters. Update edits your own message or resolves and reopens a
   thread.
 - **Meetings:** `get_meeting_recording_context` reads a meeting's summary,
-  notes, and transcript. `create_meeting_recording_clip` makes a clip with a
+  notes, and transcript; `get_context_for_meeting_recording_citations`
+  returns transcript excerpts to quote. In `search_objects` on
+  `native_meetingrecording`, only recordings with `status/latest/code` eq
+  `READY` have a transcript; always pass `timeframeStart` (it filters on
+  `storedAt`); find attendees through the `attendee` relationship. There is
+  no `attendees` or `summary` property on a recording (those belong to
+  calendar events): use `title`, `topic`, `description`,
+  `descriptionBullets`, `summaryShort` or `summaryLong`, and read any other
+  field id from `read_crm_schema`. `create_meeting_recording_clip` makes a clip with a
   **public, view-only link**: confirm with the operator first.
   `create_calendar_event` adds a hold to the authorizing user's own Google
   Calendar. Importing recordings from another recorder
@@ -280,13 +326,20 @@ record with `search_objects` first; never guess an id.
 
 ## Skills: what the platform supports now
 
-- **Triggers:** `SCHEDULE` (daily, weekdays, weekly, every 4 hours; 15-minute
-  alignment; every 4 hours needs Executive or higher), `EVENT` (six
+- **Triggers:** `SCHEDULE` (daily, weekdays, weekly, every 4 hours; the
+  minute must be 0, 15, 30 or 45, e.g. `15 7 * * 1-5`; a timezone is required; every 4 hours needs Executive or higher), `EVENT` (six
   selectable events, listed in `INSTRUCTION_ARCHITECTURE.md`; one event per
   skill, so a second event means a second skill), or `NEITHER`. Notes no
   longer trigger skills.
 - **Delivery:** set `notificationType` explicitly. A skill created without it
-  delivers nowhere; there is no email default.
+  delivers nowhere; there is no email default. Email and Slack DM reach
+  **only the skill's owner**: `send_notification` can't email or DM anyone
+  else. To reach a team, configure a Slack channel in
+  `slackNotificationChannels` (its Day AI SlackChannel UUID; the Day AI
+  Slack app must be in it; scheduled runs can post only to configured
+  channels, and a Slack Connect channel only when explicitly configured;
+  add `__dm` to keep the owner's DM). People are tagged by email
+  (`slackMentions`); if one can't be found in Slack, nothing is sent.
 - **Attachments:** a skill can attach up to **10 Pages or Folders**, each
   with an instruction of up to 500 characters (`attachmentChanges`). The run
   reads them live (a folder includes pages added later). This is the
@@ -402,40 +455,52 @@ Two kinds of library skill exist:
 
 **Adding one skill to one agent** (a Day AI template or a workspace-library
 skill) is `manage_skills → list_catalog` on that agent, then
-`add_from_catalog` with the catalog id, the same as **Add skill** in Day AI.
+`add_from_catalog` with `skillId` set to the catalog item's `id`, the same as **Add skill** in Day AI.
 It works on agents the caller owns, or on any agent for an Admin/Owner;
 Managed skills can only be added by an Admin/Owner. Templates become the
 agent's own copy. It runs only when the user asks for it directly, never
 from a scheduled or delegated run. To push a workspace-library skill to many
 agents at once, use `deploy`.
 
-Day AI's GTM templates (18, available in every workspace):
-
-| Template | Slash | Minimum tier |
-|----------|-------|--------------|
-| Account News | `/account-news` | Turbo |
-| Anonymize for Sharing | `/anonymize` | Professional |
-| Buying Group | `/buying-group` | Executive |
-| CRM Cleanup | `/crm-cleanup` | Professional |
-| Customer Health | `/customer-health` | Turbo |
-| Deal Brief | `/deal-brief` | Turbo |
-| Deal Follow-Up | `/deal-follow-up` | Turbo |
-| Deal Scouting | `/deal-scouting` | Turbo |
-| Enrich a List | `/enrich-list` | Executive |
-| Follow-Up Sweep | `/follow-up-sweep` | Turbo |
-| Meeting Prep | `/meeting-prep` | Turbo |
-| Phone Capture | `/phone-capture` | Turbo |
-| Pipeline Dashboard | `/pipeline-dashboard` | Professional |
-| Pipeline Review | `/pipeline-review` | Turbo |
-| Proof Points | `/proof-points` | Turbo |
-| Record Check | `/record-check` | Professional |
-| Save Plan | `/save-plan` | Turbo |
-| What We Heard | `/what-we-heard` | Turbo |
-
-Older templates (Actions, Opportunity Automation, Call Coaching, Deal
-Coaching, and others) also live there. Account Map and the enablement skills
-are Day AI–internal and don't appear in customer workspaces. See
+**What's in Day AI's library** (every skill, its roles, minimum tier and
+whether it runs on its own) is in [`SKILL_LIBRARY.md`](SKILL_LIBRARY.md),
+verified against the product with a date on it. `list_catalog` on an agent
+is the live answer and wins if they disagree. Retired templates (Actions,
+Opportunities: Creation and Stage Movement) keep working where already added
+but can't be added again; skills Day AI is still piloting internally aren't
+offered to customers. Some templates are **admin-only** (CRM Setup for
+HubSpot and Salesforce): only an Admin or Owner can add them. See
 [`playbooks/deploy-library-skills.md`](playbooks/deploy-library-skills.md).
+
+### Loops
+
+The library's **Loops** section holds four skills (Discovery, Objection
+Handling, Messaging, Competitive Positioning) that each keep one shared
+enablement page current from the team's calls. What the harness relies on:
+
+- Professional and up, offered in every workspace, added as the agent's own
+  copy. Each runs weekly (one automated slot) and notifies its owner by
+  email by default.
+- They run with **Private Data Access off**, so they read only recordings
+  and emails shared with the workspace; private calls never reach the shared
+  page.
+- **Finding the page:** an attached page first (the one whose attachment
+  instruction starts "Enablement Loop page", or the only attached page);
+  otherwise a page with the exact title in the workspace-shared folder the
+  skill's settings name; otherwise the Loop creates the page and folder on
+  its first run (with a 30-day backfill) and attaches the page to itself.
+  An attached page that doesn't follow the Loop's template is adopted as it
+  is: only missing sections are added. The folder and schedule are in the
+  skill's settings; read them with `manage_skills → get` rather than
+  assuming them.
+- **What a run may change:** evidence bullets, new Emerging items, conflict
+  flags quoting both sides, promotions once an item has evidence from 3 or
+  more calls at 3 or more accounts, and core changes only with outcome
+  evidence. It never replaces the page, deletes evidence or renumbers items,
+  and changes at most 10 items a run. Every run that reads a call names it
+  in the page's Changelog, which is how the next run skips it.
+- Nothing stops two people running the same Loop on the same page; they
+  would count the same calls twice. Check before adding one.
 
 ## The Day AI MCP surface (what this harness can and can't do)
 
@@ -446,7 +511,9 @@ role: the Admin tools below need Admin or Owner for anything beyond the
 caller's own agents (CLAUDE.md, "The three operator states").
 
 - **Admin:**
-  - `assistant_settings` (read / update / list)
+  - `assistant_settings` (read / update / list / list_versions /
+    restore_version: agent instructions keep versions, and a restore saves
+    a new one guarded by `expectedCurrentVersion`)
   - `manage_skills` (list, get, create, update, delete, reset_prompt,
     get_history, list_versions, get_version, deploy, undeploy, list_catalog,
     add_from_catalog). `targetAssistantId` acts on another agent when the
@@ -459,7 +526,7 @@ caller's own agents (CLAUDE.md, "The three operator states").
     navigate_to_billing)
   - `manage_workspace_instructions` (list_configuration, update; **7500
     characters**)
-- **Content:** `create_page`, `update_page`, `read_page`,
+- **Content:** `create_page`, `update_page`, `read_page`, `search_page`,
   `create_or_update_folder`, `read_folder`, `move_to_folder`,
   `get_share_url`, `create_chart` (a static chart for a page).
 - **Dashboards:** `create_visualization`, `create_table_widget`,
@@ -474,6 +541,10 @@ caller's own agents (CLAUDE.md, "The three operator states").
   `backfill_custom_property`, `search_objects`, `analyze_pipeline_metrics`,
   `create_view`, `create_or_update_list`, the import tools.
 - **Campaigns:** see above.
+- **Help:** `day_ai_help` answers a Day AI usage question. It is slow by
+  design and meant for genuine questions: answer from this file and
+  `docs/playbooks/` first, and ask it only for a gap, one real question per
+  call, never in parallel or preemptively.
 
 **What the public MCP can't do** (so the harness must route to a human in
 Day AI):

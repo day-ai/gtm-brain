@@ -154,6 +154,14 @@ Verify all of the following before declaring success:
 5. The remote default branch contains the same commit as local `HEAD`.
 6. `git -C "{target}" status --short` is empty.
 
+Once item 4 confirms the repository is private, let the team commit its
+knowledge pages: remove the `brain/` line and the comment above it from
+`{target}/.gitignore`, commit with the message "Track brain/ (private repo)",
+and push. `brain/` is the working copy `/sync-pages pull` keeps of the
+team's Day AI knowledge pages; the public template ignores it because those
+pages can hold pricing, customer names, and call quotes. Skip this if the
+repository isn't private.
+
 Then give only the next steps:
 
 ```text

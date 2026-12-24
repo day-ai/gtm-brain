@@ -60,6 +60,8 @@ Once you understand the person, structure the prompt this way:
 
 9. **End with delivery format.** Channel (Slack/email), shape (bullets/table/prose), and length. Match the channel: long analysis doesn't belong in a Slack DM.
 
+10. **Name real fields and the right tool; never guess.** A skill run can't ask what a field is called, so a guessed name fails on every run. Before naming any property in a prompt (a `propertiesToReturn`, a filter, "read the deal's X"), read it from `read_crm_schema` and write its exact id. Production skills failed run after run on `attendees` and `summary` on meeting recordings (neither exists: use `summaryShort`, `description`, `descriptionBullets`, and the `attendee` relationship) and on `jobTitle` and `linkedInUrls` on people (the real ids are `currentJobTitle` and `linkedInUrl`). For what was said on a call, have the skill call `get_meeting_recording_context` (the full context) or `get_context_for_meeting_recording_citations` (excerpts to quote), not reconstruct it from summary fields. Filter recordings to `status/latest/code` eq `READY` (only those have a transcript), and always bound them with `timeframeStart`.
+
 ---
 
 ## Worked example
@@ -115,7 +117,7 @@ A fact on a page would be wrong for any skill to contradict. Keeping it in one p
 **Steps:**
 
 1. **Find or create the home.** `search_objects` on `native_page` and `native_folder` before writing a new page. If several people's skills will read it, file it in a folder made with `create_or_update_folder` and `shareWithWorkspace: true`. Library skills (Managed or Template) can only attach workspace-shared pages and folders.
-2. **Write the page.** `create_page` with the facts as clean HTML (h2/h3 headings, lists, tables, no styling). Over the MCP, pass it inline as `pageHtmlContent`; `pageHtmlFileId` needs a file from Day AI's own code sandbox, which the MCP doesn't expose. Split very long material across several pages in one folder.
+2. **Write the page.** `create_page` with the facts as clean HTML (h2/h3 headings, lists, tables, no styling). Over the MCP, pass it inline as `pageHtmlContent`; `pageHtmlFileId` needs a file from Day AI's own code sandbox, which the MCP doesn't expose. Inline HTML over about 8,000 characters is cut off at the output limit, so create the page with its headings and first section, then add each further section with `update_page` `insertContentHtml`. Split very long material across several pages in one folder.
 3. **Attach it.** `manage_skills → get` to read the current attachments, then `update` with `attachmentChanges: { upsert: [{ pageId, instruction }] }`. A skill holds up to 10 attachments, each instruction up to 500 characters, and attachments you don't mention are kept. Attach a **folder** (`folderId`) for a set that will grow: pages filed there later are picked up. For a Managed skill, attach at the library source (its copies inherit attachments and can't change them) and tell the operator the change reaches every agent it's deployed to.
 4. **Add the pointer line** with `promptEdits`: the page's name, what it holds, and when to read it. *"Before scoring deals, read the Pipeline Reference page: stages, their ids, and which field holds deal value."* Don't restate the content. For a skill that keeps skipping the page, also give it the two or three exact calls it gets wrong, as a backstop.
 
@@ -128,7 +130,7 @@ At run time the skill gets an **Attached Context** list (each page or folder wit
 - **A page and a skill disagree.** On facts, the page wins. On what the skill does, the skill decides. "The stricter rule wins" applies only to what an agent may write to records.
 - **A fact nobody has decided** (which of two fields is deal value, say). Put it in neither the page nor the skill. Ask, and keep it as an open question in the rollout record until the team decides.
 
-**Living guides** (a discovery guide, a demo guide, an objection playbook) follow the same rules: consumer skills attach the guide and point to it, so every improvement reaches them without a redeploy. Producer-side skills (the Playbook Editor pattern) review recent calls **against the current guide** and propose targeted page edits with the evidence, never a wholesale rewrite.
+**Living guides** (a discovery guide, a demo guide, an objection playbook) follow the same rules: consumer skills attach the guide and point to it, so every improvement reaches them without a redeploy. The skill that keeps a guide current is a **loop**: use a Skill Library Loop when one covers the topic, and the template in `.claude/skills/build-loop/custom-loop.md` when none does (`/build-loop` decides). Either way it reads recent calls **against the current guide** and makes or proposes targeted edits with the evidence, never a wholesale rewrite.
 
 ## Day AI language conventions
 
@@ -161,7 +163,7 @@ After drafting, before deploying, check every one:
 
 ## Before you write: is it already in the library?
 
-Day AI ships maintained library templates for the most common GTM jobs: Meeting Prep, Deal Brief, Deal Follow-Up, Follow-Up Sweep, Pipeline Review, Pipeline Dashboard, CRM Cleanup, Record Check, Customer Health, and more (`docs/PRODUCT_FACTS.md`). If one does the job, adding it beats writing a new prompt (`docs/playbooks/deploy-library-skills.md`). Write a custom skill when the company's own process or language must shape the job; put its shared facts in attached Pages. When you do, read the matching template first: it's a strong reference for handling missing data, repeats, and sensitive topics.
+Day AI's Skill Library covers the most common GTM jobs, by role: [`docs/SKILL_LIBRARY.md`](../../../docs/SKILL_LIBRARY.md) lists every skill a workspace can add, Loops included (confirm with `manage_skills → list_catalog` on the agent). If one does the job, adding it beats writing a new prompt (`docs/playbooks/deploy-library-skills.md`). Write a custom skill when the company's own process or language must shape the job; put its shared facts in attached Pages. When you do, read the matching template first: it's a strong reference for handling missing data, repeats, and sensitive topics.
 
 ## Config that ships with the prompt
 
