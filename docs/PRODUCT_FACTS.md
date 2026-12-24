@@ -21,7 +21,7 @@ matching Day AI guide from [`GUIDES.md`](GUIDES.md).
 https://day.ai/pricing. Delegation and cross-agent reads were verified
 2026-11-22. Page editing limits, `search_page`, meeting-recording
 fields, skill delivery and agent instruction versions were verified
-2026-12-24 against daydotai main.
+2026-12-24 against daydotai main, and so were teams and the Admin console.
 
 ---
 
@@ -502,6 +502,33 @@ enablement page current from the team's calls. What the harness relies on:
 - Nothing stops two people running the same Loop on the same page; they
   would count the same calls twice. Check before adding one.
 
+## Teams and the Admin console
+
+How-to: [`playbooks/set-up-teams-in-the-admin-console.md`](playbooks/set-up-teams-in-the-admin-console.md).
+
+- **The Admin console** is Day AI's in-product admin area (workspace menu or
+  left navigation → **Admin**). It's in beta for a limited set of workspaces,
+  and only workspace Admins and Owners (members who can manage people) can
+  open it.
+- **A team** is a group of members with the skills everyone on it should
+  have and the Agent Templates its new people start with an agent from. A
+  template has no skills of its own; the team's skills go on the agent made
+  from it, and nobody gets a second agent from a template they already have
+  one from.
+- **Changes, then Deploy.** Adding someone to a team, giving a missing team
+  skill, or giving a template's agent stages the agent changes in the
+  console's **Changes**; nothing reaches agents until an admin presses
+  **Deploy**. Deploy can create agents, which are billed per agent at their
+  tier. Deploys are listed on **Activity**.
+- **Over the Day AI MCP:** teams can be read (`read_workspace_teams`,
+  pending) but not created or changed. `manage_skills deploy` / `undeploy`
+  over the MCP apply right away and skip Changes; in a console workspace the
+  result links the deploy.
+- **In the app:** with the console open, an Admin can ask the agent (the
+  **Ask about your workspace…** box) to create a team, add people, skills and
+  Agent Templates, and give missing skills. Team edits save right away; agent
+  changes go to Changes. Not available over the MCP, Slack or email.
+
 ## The Day AI MCP surface (what this harness can and can't do)
 
 Available through `https://day.ai/api/mcp` to any active workspace member,
@@ -526,6 +553,10 @@ caller's own agents (CLAUDE.md, "The three operator states").
     navigate_to_billing)
   - `manage_workspace_instructions` (list_configuration, update; **7500
     characters**)
+  - `read_workspace_teams` (list_teams, get_team; read-only). **Pending:**
+    being added to the Day AI MCP; use it only if it's in the connected tool
+    list. Listed only for Admins and Owners in a workspace with the Admin
+    console. See "Teams and the Admin console" below.
 - **Content:** `create_page`, `update_page`, `read_page`, `search_page`,
   `create_or_update_folder`, `read_folder`, `move_to_folder`,
   `get_share_url`, `create_chart` (a static chart for a page).
@@ -549,6 +580,9 @@ caller's own agents (CLAUDE.md, "The three operator states").
 **What the public MCP can't do** (so the harness must route to a human in
 Day AI):
 
+- **Create or change a team** (its people, skills or Agent Templates), or
+  press Deploy on the Admin console's Changes. Teams are built in the Admin
+  console: [`playbooks/set-up-teams-in-the-admin-console.md`](playbooks/set-up-teams-in-the-admin-console.md).
 - **Create an agent.** This is UI-only and billing-gated. Its tier can't be
   changed over the MCP either.
 - **Connect or disconnect connectors.** Over the MCP, `manage_connectors`

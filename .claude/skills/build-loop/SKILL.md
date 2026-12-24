@@ -113,6 +113,7 @@ On approval: create the page or decision log (Step 4), then `manage_skills → c
 Attach the page to every skill that should act on it, with an instruction that says how ("Read before prepping a first call: ask the questions under What's working; avoid what's under Not working"):
 
 - the reps' meeting prep, deal coaching and follow-up drafting skills (`manage_skills → update` with `attachmentChanges`, per agent; a Managed library skill is attached once, at its source);
+- if those skills reach the reps as **team skills** in the Admin console, attach the page at the Managed skill's source as above, and check the team's coverage (`read_workspace_teams` → `get_team`, when it's in the tool list) so every rep on the team actually has the skill; giving it to the ones missing it is the operator's step in the console ([`docs/playbooks/set-up-teams-in-the-admin-console.md`](../../../docs/playbooks/set-up-teams-in-the-admin-console.md));
 - if a rep's skill already has 10 attachments, attach the page's folder instead of the page;
 - optionally, one routing line in the workspace instruction for chat ("For discovery prep, follow the Discovery Playbook page") merged into the live text (`manage_workspace_instructions`, `list_configuration` first).
 
