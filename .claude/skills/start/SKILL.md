@@ -88,6 +88,8 @@ Present the **status board**:
 | {…} | NEW | jordan@… | 2026-08-01 | 0/4 — not started | kick off |
 ```
 
+**Loops.** If `loops/` holds any loop files (skip `README.md` and `TEMPLATE.md`), add one line per loop under the board: the page, the mode, the owner, and whether its evaluator fired on its last scheduled day with `notification.delivered` true (`manage_skills → get_history`, `limit: 5`). For a human-in-the-loop loop, add how many decision-log entries are OPEN. A loop that stopped firing, or OPEN items older than two weeks, is a stalled loop: say so and point at `/build-loop review`.
+
 Call out, briefly: any initiative with **no DRI**, any **past its target** still open, anything **PAUSED** with a stale log, and any criterion you **couldn't verify** (permission-gated, or needs a signal the MCP doesn't expose — name it).
 
 The shipped initiatives arrive with `creator` and `target` blank. When one enters scope for the first time, write the confirmed operator into `creator`, and set `target` with the operator when the initiative actually kicks off — don't flag the blanks as problems on a fresh clone.
@@ -110,9 +112,26 @@ For each `NEW` or `IN_PROGRESS` initiative in scope, read its **Plan of attack**
   - needs a playbook kept current from calls (a loop) → `/build-loop`
 - **`PAUSED` / `CANCELLED` / `SUCCEEDED`** → don't act. For `SUCCEEDED`, if your Step-2 verification shows a criterion is no longer true, flag the regression.
 
-**Never write to the workspace from `/start` directly.** `/start` orchestrates and reads; the skills it hands off to (`/implement` especially) own their own preview-then-approve gate. Deploying changes always goes through `/implement`.
+**`/start` doesn't write to the workspace on its own, with one exception: the first win (Step 3b).** Otherwise it orchestrates and reads; the skills it hands off to (`/implement` especially) own their own preview-then-approve gate.
 
 **Status changes are proposed, not silent.** When an initiative's criteria all verify true, tell the operator it's ready to mark `SUCCEEDED` and let them confirm. When work begins, propose `NEW → IN_PROGRESS`. Update the frontmatter and append a dated line to the initiative's **Log** only on the operator's go-ahead.
+
+---
+
+## Step 3b — The first win: ship one thing in session one
+
+Connected only. A new operator should leave their first session with something real in Day AI, not just a report. Offer this when the operator has never shipped a change through the harness (no `rollouts/*/` folder records a deployed change, and `loops/` holds no deployed loop), or whenever they ask for something small. It does **not** wait for `/audit` or `/agent-audit`: a single, previewed, reversible write needs only the checks listed here.
+
+1. **Propose one thing, grounded in what you already read.** Pick from what Steps 1 to 3 surfaced and offer two or three options in a line each, then recommend one:
+   - **One page**: publish a planning doc or initiative (`/sync-pages push plan` for one file), or turn a doc the operator names into a workspace-shared knowledge page.
+   - **One skill change**: attach an existing playbook page to a seller's meeting-prep skill, fix a skill whose `get_history` shows it failing or delivering nowhere, or tune one weak prompt with targeted `promptEdits`.
+   - **A first loop**: `/build-loop` on the one page the team most wants to stay current. It runs its own checks and preview, and counts as the first win.
+2. **Check just what this write needs**: the operator's role allows it (Step 1), the target exists (`read_page`, `manage_skills → get`), nothing already does it (search for an existing page by exact title; read the skill's current attachments), and, for a new automated skill, a free slot on the target agent (`assistant_settings → list`).
+3. **Preview it inline.** Exactly what will change, where, and who will see it: the page title, folder and sharing, with its first section; or the skill's before → after (the prompt edit, or the attachment with its instruction); and how to undo it (`manage_skills → list_versions` restores a prompt; a page can be unshared or unfiled). Ask for a yes.
+4. **On yes, make the one write**, following the tool rules in CLAUDE.md (create a page short and append; targeted edits only). Re-read it to confirm it landed, give the operator the link, snapshot the before and after to `rollouts/<YYYY-MM-DD>-first-win/`, and append a line to the initiative it serves.
+5. **Then stop and orient** (Step 4). One write, not a batch: anything bigger goes through `/implement`.
+
+If the operator declines, carry on; never press.
 
 ---
 
@@ -138,10 +157,10 @@ Your initiatives in `initiatives/` and the plan in `planning/` are yours to edit
 
 ## Notes
 
-- **`/start` reads and orchestrates; it doesn't deploy.** No invites, no agent edits, no skill writes, no page writes happen here (Step 1b only refreshes local copies) — those go through `/implement`, which previews first. `/start` is safe to run anytime.
+- **`/start` reads and orchestrates; it doesn't deploy in bulk.** No invites and no agent identity edits happen here, and Step 1b only refreshes local copies. The one write `/start` makes is the first win (Step 3b): a single page or skill change, previewed inline and approved. Everything else goes through `/implement`, which previews first. `/start` is safe to run anytime.
 - **Verify, don't assume.** An initiative's `status` field is the operator's claim; the `success_criteria` checked against the workspace are the truth. When they disagree, surface it.
 - **Respect the cost principle.** When an initiative's plan implies adding agents, carry its value-vs-cost case through — `/agent-audit` and `/implement` total the agent/tier bill before anything deploys.
-- **First run, connected = the bootstrap initiative.** On a fresh connected clone `/start` walks bootstrap's plan: connect → identify people → scaffold the plan, then point at `/agent-audit` and beyond. It should feel like a ~10-minute orientation, not an exhaustive planning session — depth comes later via `/plan`.
+- **First run, connected = the bootstrap initiative.** On a fresh connected clone `/start` walks bootstrap's plan: connect → identify people → scaffold the plan, then point at `/agent-audit` and beyond. It should feel like a ~10-minute orientation that ends with one thing shipped (Step 3b), not an exhaustive planning session — depth comes later via `/plan`.
 - **First run, pre-signup = map-your-gtm.** With no workspace, `/start` drives discovery instead. The first session should reach the outcome interview and surface first-win candidates (see `initiatives/map-your-gtm.md`); the deeper gates land over later sessions. Same 10-minute-orientation feel for session one.
 - **When a workspace connects mid-initiative**, rerun `/start`. It detects the state change, reconciles what discovery mapped against the live workspace (roster vs `workspace/PEOPLE.md`, schema vs the drafted properties), reports the diffs, and points at `/implement` preflight mode to apply the payload. map-your-gtm's remaining criteria then verify against the workspace like any other initiative.
 - If the operator is a Member, still take stock and report; just be honest that the `/implement` steps in any initiative's plan will be blocked until an Owner promotes them.

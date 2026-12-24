@@ -33,7 +33,7 @@ Scope the run to what the argument names (a person, a team, an outcome, or "the 
    - `<date>-audit/REPORT.md` — plan-vs-workspace gaps from `/audit`.
    - `<date>-<person>-<archetype>/AGENT.md` — deployment-ready agent specs from `/design-agent`.
 
-   If there's no recent audit or spec for the scope, run `/agent-audit` or `/audit` first (or spawn one inline) — don't implement blind. Note which initiative's criteria this change set moves; you'll report progress against it at the end.
+   If there's no recent audit or spec for the scope, run `/agent-audit` or `/audit` first (or spawn one inline) — don't implement blind. **Exception: a single small change** (one page, one skill edit or attachment, one loop) needs no prior audit: check just what that write needs (the target exists, nothing already does it, a free slot if it's automated), preview it, and go. That's how `/start`'s first win and `/build-loop` ship in session one. Note which initiative's criteria this change set moves; you'll report progress against it at the end.
 
 ---
 

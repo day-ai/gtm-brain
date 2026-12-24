@@ -186,7 +186,7 @@ Three subagents do the work. You rarely invoke them directly — the skills belo
 | **`/implement`** | Turn the plan, audit, and agent designs into real changes: invites, agent identity, and deployed skills. Always previews before it writes. **Preflight mode** applies the `rollouts/preflight/` payload at connect time, first-win slice first, privacy guidance reviewed with the operator before invites go out. |
 | **`/brain-health`** | The brain's own health loop: builds a binding manifest, compares the brain's files against the live workspace, and reports drift and breakage. Proposals only; never applies a change. |
 | **`/write-skill`** | The teaching guide for authoring a single high-quality skill prompt. Read before any skill is written. |
-| **`/build-loop`** | Make a playbook page improve itself from your team's calls: checks what's there, adds a Skill Library Loop when one fits (or builds a custom loop when none does), attaches the page to the skills that should read it, and tests it before you trust it. |
+| **`/build-loop`** | Build a loop around a brain page so it improves itself from your team's calls: checks what's there, then adds a Skill Library Loop or builds a **self-updating** page (bounded, evidence-cited automatic edits) or a **human-in-the-loop** decision log an owner approves. Sets up the owner, evaluator skill, bounds, notification path, change log and review cadence, attaches the page to the skills that should read it, tests it, and records it in `loops/`. `/build-loop review` runs the deeper pass. |
 | **`/sync-pages`** | Publish the plan and initiatives to Day AI Pages, pull the team's live knowledge pages into `brain/`, and push approved edits back without overwriting anyone's work. |
 | **`/build-app`** | Vibe-code a custom app or integration on the public [Day AI SDK](https://github.com/day-ai/day-ai-sdk) — for outcomes that need a real UI, an external automation, or a mashup the workspace can't express. Clones the SDK and builds from its example templates. |
 
@@ -239,6 +239,7 @@ gtm-brain/
 │   ├── TEMPLATE.md           ← copy this to start a new initiative
 │   ├── map-your-gtm.md       ← the pre-signup default: map the GTM before you connect
 │   └── bootstrap-day-ai.md   ← the connected default first-run initiative
+├── loops/                    ← registry of standing loops: page, owner, mode, evaluator, bounds (TEMPLATE.md)
 ├── discovery/
 │   └── inbox/                ← drop your GTM docs, exports, and Claude assets here
 ├── planning/
