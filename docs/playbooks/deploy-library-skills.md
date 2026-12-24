@@ -29,6 +29,14 @@
 | Each person should start from a shared skill and make it their own | A **Template** workspace-library skill (`"TEMPLATE"`), then `deploy`. Each agent gets a fork; later source edits affect only new forks. |
 | It must be tailored to one person | A per-agent skill (`targetScope: "agent"`). |
 
+**When the skill should follow a team** (every AE, every CSM, including
+next quarter's hires) and the workspace has the Admin console, make it a
+team skill in the console instead of a `deploy` list: the console shows who
+on the team is missing it and gives it to new members too. The MCP can read
+teams but not change them, so that part is the operator's, in the console:
+[`set-up-teams-in-the-admin-console.md`](set-up-teams-in-the-admin-console.md).
+Use one path per skill and group of people, not both.
+
 Prefer the template when it's honestly good enough. A Day AI–maintained skill
 that runs well beats a custom one that drifts. Write a custom skill when the
 company's own process or language must shape the job; put its shared facts in
@@ -57,6 +65,9 @@ Buying Group, Enrich a List and Hot Accounts need Executive.
   `add_from_catalog` once per agent. An agent that already has it returns
   `added: false` and nothing changes. Adding a Managed library skill this
   way is Admin/Owner only.
+- **Over the MCP, `deploy` applies right away.** It doesn't go through the
+  Admin console's **Changes**; in a workspace with the console, the result
+  links the recorded deploy. Give that link to the operator.
 - **Verify** from the agent's skill list afterwards, and from `get_history`
   once it has had time to fire. "Deployed" isn't "delivering."
 
