@@ -96,6 +96,8 @@ For teams new to library skills, link [Deploy a Claude Skill to Every Rep](https
 
 - Edit Managed skills at the **source** (the library record), never the
   instance. Instances inherit attachments and prompt from the source.
+- A Template's later changes, attachments included, don't reach copies
+  already made. Attach the page to each existing copy as well.
 - Use `promptEdits` with `basedOnPromptVersion` for changes, and
   `list_versions` / `get_version` to see or restore history.
 - Before undeploying, read `assignedAssistantIds`. Undeploying a Template

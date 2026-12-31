@@ -98,6 +98,7 @@ Save a deployment-ready spec to `rollouts/<YYYY-MM-DD>-<person>-<archetype>/AGEN
 
 ## Starter skills
 ### {Skill name}  ·  /{slash}  ·  {SCHEDULE 0 8 * * 1-5 America/New_York | EVENT … | NEITHER}  ·  {Slack #… | email}
+**Attachments:** {each page or folder the prompt reads, with its one-line instruction | none}
 ```
 {full prompt, ready for manage_skills create}
 ```
