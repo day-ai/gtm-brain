@@ -343,7 +343,12 @@ record with `search_objects` first; never guess an id.
 - **Attachments:** a skill can attach up to **10 Pages or Folders**, each
   with an instruction of up to 500 characters (`attachmentChanges`). The run
   reads them live (a folder includes pages added later). This is the
-  preferred way to bind a skill to a living guide.
+  preferred way to bind a skill to a living guide. Only Pages and Folders
+  attach, not email templates. Library skills accept only workspace-shared
+  ones, and unsharing one detaches it for good. Managed copies read the
+  source's attachments; a Template's copies keep the list they were made
+  with. A deleted page drops off silently, and nothing checks that a page
+  the prompt names is attached.
 - **Includes:** a user-created agent skill can fold in up to 5 other skills
   on the same agent (`includedSkills`), so a shared voice ("Email Writing")
   lives in one place. Library skills can't use includes.

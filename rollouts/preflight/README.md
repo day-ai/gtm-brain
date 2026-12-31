@@ -60,7 +60,7 @@ trigger_value: {cron + timezone, or event types}
 notification: slack | email
 deployment_mode: MANAGED | TEMPLATE      # workspace_library only; MANAGED applies as deploymentMode "SHARED"
 library_template: {Day AI template slug}  # optional: use a Day AI template instead of a custom prompt (added in Day AI, not via MCP)
-attachments: [{page or folder title}]    # optional: Pages/Folders the skill reads at run time
+attachments: [{page or folder title}]    # every Page/Folder the prompt tells the agent to read; omit if none
 slots: {1 if SCHEDULE/EVENT, else 0}
 priority: first-win | standard
 ---

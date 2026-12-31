@@ -74,7 +74,7 @@ Use `manage_skills`. Key fields:
 - `triggerType`: `SCHEDULE` (cron-based), `EVENT`, or `NEITHER` (on-demand). `triggerValue`: cron expression or comma-separated event types. `timezone` for schedules; crons are local to it. Schedules accept exactly four shapes (minutes on :00/:15/:30/:45): daily, weekdays, weekly, every 4 hours. Events come from the platform's closed list of six (see `docs/INSTRUCTION_ARCHITECTURE.md`), one event per skill.
 - `notificationType`: `["email"]`, `["slack"]`, or both. `slackNotificationChannels` for Slack channel IDs. **If omitted, the skill delivers nowhere** (there is no email default). Always set it, matched to the output and to where the person works.
 - `enabled`: whether it's active.
-- `attachmentChanges`: attach Pages or Folders the skill reads live at run time (up to 10, each with an instruction ≤500 chars). This is how a skill binds to a living guide or a dashboard page — prefer it to pasting content or relying on a title in the prompt.
+- `attachmentChanges`: attach Pages or Folders the skill reads live at run time (up to 10, each with an instruction ≤500 chars). This is how a skill binds to a living guide or a dashboard page — prefer it to pasting content or relying on a title in the prompt. Every page or folder the prompt tells the agent to read goes here, on the same `create`, or before the `promptEdits` that name it; library skills accept only workspace-shared ones. Pages the skill only writes to stay out.
 - `includedSkills`: fold up to 5 other skills on the same agent into this one's context (e.g. a shared Email Writing voice), instead of copying instructions between skills. User-created agent skills only.
 - `mcpProviders`: connectors the skill may use; each must already be connected for the agent's owner. User-created agent skills only, in practice: Template library skills can't name connectors, and Managed ones at most HubSpot, in some workspaces.
 
@@ -183,6 +183,7 @@ The task prompt specifies which.
 #### Skills
 ##### {Person} — {Agent} — {Skill name} ({CREATE | UPDATE}, scope: {agent | workspace_library})
 **Trigger:** {SCHEDULE 0 8 * * 1-5 America/New_York | EVENT ... | NEITHER}  **Channel:** {slack #… | email}
+**Attachments:** {each page or folder the prompt reads — its instruction — sharing | none}
 **Plan reference:** {which outcome this serves}
 
 ```
@@ -211,4 +212,5 @@ The task prompt specifies which.
 - Respect tier budgets — over-budget automated skills are rejected; design around the target agent's packaging.
 - If the plan and the workspace disagree and you can't tell which is right, surface it for the operator rather than guessing.
 - **Customer-facing text links, it doesn't lecture.** In anything a teammate reads (rollout notes, enablement, the "why this matters" lines, a skill that hands someone further reading), point to the matching Day AI guide from `docs/GUIDES.md` for best practice rather than writing your own explainer. Never link comparison or competitor guides in workspace-facing text.
+- **Verify attachments after every skill write.** `manage_skills → get` the skill and match its attachments to the pages and folders its prompt names. Nothing warns you when a prompt says "attached" and nothing is.
 - Capture a snapshot after every deploy. Agent instructions (`personalityNotes`) and skill prompts keep their own versions (`assistant_settings → list_versions` / `restore_version`; `manage_skills → list_versions` / `get_version`), but name, title, description, triggers and attachments don't: the `read`/`list` output is the only record of the whole agent before and after.

@@ -63,7 +63,7 @@ Present the full change set to the operator, organized as:
 
 - **Invites** — table of email, role, and the plan reference justifying each.
 - **Agent identity edits** — per person, the from → to for each field.
-- **Skills** — for each: target agent, scope (agent vs. workspace_library), trigger, channel, the plan outcome it serves, and the **full prompt text**. Show enough that the operator can read what their teammate will actually receive.
+- **Skills** — for each: target agent, scope (agent vs. workspace_library), trigger, channel, attachments (every page or folder the prompt reads, with its sharing), the plan outcome it serves, and the **full prompt text**. Show enough that the operator can read what their teammate will actually receive.
 - **Pages, dashboards & folders** — any guide pages, live dashboard pages, or shared folders the set creates or edits: title, folder + sharing (pages are private unless shared), and for updates the targeted before → after. For dashboards, each widget's question, source/measure/grouping, and the field ids it uses (`docs/playbooks/build-a-dashboard.md`). Flywheel deploys create the folder and guide page before the skills that attach them.
 - **Library skills** (`docs/SKILL_LIBRARY.md`): any Day AI library skills the set relies on, Loops included, as a list of which template goes on which agent, with its schedule and channel; on approval each is added with `manage_skills → add_from_catalog` (`docs/playbooks/deploy-library-skills.md`).
 - **Teams** (only in a workspace with the Admin console): when a skill or an agent setup should follow a group of people rather than a fixed list of agents, the team as it should be (name, people, team skills, Agent Templates) and the agents its **Deploy** would create, with their cost. The MCP can't create or change teams or press Deploy, so this item is **operator steps in the console**, not tool calls: list them from `docs/playbooks/set-up-teams-in-the-admin-console.md`, and don't also `manage_skills → deploy` the same skill to the same people.
@@ -84,7 +84,8 @@ identity, manage_skills create/update for skills (with targetAssistantId for tea
 create_or_update_folder / create_page / update_page for shared guides (folders and pages before the
 skills that reference them), and manage_workspace_instructions update for workspace-wide rules
 (list_configuration first, merge into the existing text, write back the complete record).
-Confirm each call succeeded. After deploying, capture the resulting assistant_settings read and
+Confirm each call succeeded, and that every page or folder a skill's prompt tells it to read is attached
+(manage_skills get) and, for a library skill, shared with the workspace. After deploying, capture the resulting assistant_settings read and
 manage_skills list snapshots to rollouts/{date}-{slug}/ so the change is diffable and restorable.
 Return the deployed table with results and snapshot paths.
 
